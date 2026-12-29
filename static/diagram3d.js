@@ -1,4 +1,4 @@
-/* DIAGRAMIN v2.0.1 — 3D Pastel Tactile Architecture SVG Renderer
+/* DIAGRAMIN v2.0.2 — 3D Pastel Tactile Architecture SVG Renderer
  *
  * Supports:
  * - 3D shaded actor spheres, pastel domain trays, 3D beveled cards, and rounded

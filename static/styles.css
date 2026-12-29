@@ -898,11 +898,22 @@ html[data-canvas-theme="midnight"] .gd-home-overlay {
   gap: 6px;
   padding: 3px 10px;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.78);
   border: 1px solid #CFC1E8;
   font-size: 12px;
   font-weight: 700;
   color: #4D3D77;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gd-breadcrumb .zoom-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gd-breadcrumb:not(.hidden) + .gd-local-badge {
+  display: none;
 }
 
 .gd-tour-hud {

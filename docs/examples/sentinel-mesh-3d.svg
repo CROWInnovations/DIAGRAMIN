@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 664" width="1060" height="664">
+<defs>
+<linearGradient id="actG" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FAF8FF"/><stop offset="55%" stop-color="#E5E0FC"/><stop offset="100%" stop-color="#CBC2F4"/></linearGradient>
+<linearGradient id="gg-rose" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#F8E1E5"/><stop offset="100%" stop-color="#F3D3D9"/></linearGradient>
+<linearGradient id="gc-rose" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F6E2E6"/></linearGradient>
+<linearGradient id="gg-sand" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FCEAD9"/><stop offset="100%" stop-color="#F7DBC3"/></linearGradient>
+<linearGradient id="gc-sand" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#FCE8D7"/></linearGradient>
+<linearGradient id="gg-periwinkle" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#E1E8FC"/><stop offset="100%" stop-color="#D5DFFA"/></linearGradient>
+<linearGradient id="gc-periwinkle" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#E7EEFC"/></linearGradient>
+<linearGradient id="gg-mint" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#D8F5E2"/><stop offset="100%" stop-color="#C7EED5"/></linearGradient>
+<linearGradient id="gc-mint" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#DFF6E7"/></linearGradient>
+<linearGradient id="gg-lilac" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#EAE0FE"/><stop offset="100%" stop-color="#DECFFE"/></linearGradient>
+<linearGradient id="gc-lilac" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#EDE4FE"/></linearGradient>
+<linearGradient id="gg-aqua" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#DCF1F6"/><stop offset="100%" stop-color="#CFEAF1"/></linearGradient>
+<linearGradient id="gc-aqua" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#E4F4F8"/></linearGradient>
+</defs>
+<rect width="1060" height="664" rx="20" fill="#F6F1FD"/>
+<rect x="202.0" y="180.0" width="656.0" height="216.0" rx="16" fill="url(#gg-sand)" stroke="#E4BA97" stroke-width="1.4"/>
+<text x="530.0" y="201.0" text-anchor="middle" fill="#7A573B" font-size="11" font-weight="700" font-family="Inter,Segoe UI,sans-serif">ENFORCEMENT</text>
+<rect x="134.0" y="492.0" width="236.0" height="116.0" rx="16" fill="url(#gg-periwinkle)" stroke="#B7C7EF" stroke-width="1.4"/>
+<text x="252.0" y="513.0" text-anchor="middle" fill="#526391" font-size="11" font-weight="700" font-family="Inter,Segoe UI,sans-serif">POLICY DATA</text>
+<rect x="480.0" y="492.0" width="446.0" height="116.0" rx="16" fill="url(#gg-mint)" stroke="#9ED6B3" stroke-width="1.4"/>
+<text x="703.0" y="513.0" text-anchor="middle" fill="#3E6F52" font-size="11" font-weight="700" font-family="Inter,Segoe UI,sans-serif">MONITORING</text>
+<path d="M 462.0 114.0 L 462.0 166.0 L 320.0 166.0 L 320.0 218.0" fill="none" stroke="#887E9E" stroke-width="1.5"/>
+<path d="M 598.0 114.0 L 598.0 166.0 L 320.0 166.0 L 320.0 218.0" fill="none" stroke="#887E9E" stroke-width="1.5"/>
+<path d="M 320.0 274.0 L 320.0 402.0 L 252.0 402.0 L 252.0 530.0" fill="none" stroke="#887E9E" stroke-width="1.5"/>
+<path d="M 530.0 274.0 L 530.0 246.0 L 320.0 246.0 L 320.0 218.0" fill="none" stroke="#887E9E" stroke-width="1.5"/>
+<path d="M 530.0 274.0 L 530.0 296.0 L 530.0 296.0 L 530.0 318.0" fill="none" stroke="#887E9E" stroke-width="1.5"/>
+<path d="M 740.0 274.0 L 740.0 296.0 L 530.0 296.0 L 530.0 318.0" fill="none" stroke="#887E9E" stroke-width="1.5"/>
+<path d="M 740.0 274.0 L 740.0 402.0 L 598.0 402.0 L 598.0 530.0" fill="none" stroke="#887E9E" stroke-width="1.5"/>
+<path d="M 530.0 374.0 L 530.0 296.0 L 320.0 296.0 L 320.0 218.0" fill="none" stroke="#887E9E" stroke-width="1.5"/>
+<path d="M 530.0 374.0 L 530.0 452.0 L 598.0 452.0 L 598.0 530.0" fill="none" stroke="#887E9E" stroke-width="1.5"/>
+<circle cx="462.0" cy="76.0" r="40" fill="#B3A8E6"/>
+<circle cx="462.0" cy="74.0" r="40" fill="url(#actG)" stroke="#B6ACE8" stroke-width="1.5"/>
+<text x="462.0" y="78.0" text-anchor="middle" fill="#221E33" font-size="11.5" font-weight="700" font-family="Inter,Segoe UI,sans-serif">CLI User</text>
+<circle cx="598.0" cy="76.0" r="40" fill="#B3A8E6"/>
+<circle cx="598.0" cy="74.0" r="40" fill="url(#actG)" stroke="#B6ACE8" stroke-width="1.5"/>
+<text x="598.0" y="78.0" text-anchor="middle" fill="#221E33" font-size="11.5" font-weight="700" font-family="Inter,Segoe UI,sans-serif">Web Operator</text>
+<rect x="224.0" y="221.0" width="192.0" height="56.0" rx="11" fill="#D4AA87"/>
+<rect x="224.0" y="218.0" width="192.0" height="56.0" rx="11" fill="url(#gc-sand)" stroke="#E4BA97" stroke-width="1.2"/>
+<text x="238.0" y="242.0" fill="#1F1B2E" font-size="12.4" font-weight="700" font-family="Inter,Segoe UI,sans-serif">PQC Enclave</text>
+<text x="238.0" y="260.0" fill="#655E7A" font-size="11" font-family="Consolas,monospace">pqc_enclave.py</text>
+<rect x="434.0" y="221.0" width="192.0" height="56.0" rx="11" fill="#D4AA87"/>
+<rect x="434.0" y="218.0" width="192.0" height="56.0" rx="11" fill="url(#gc-sand)" stroke="#E4BA97" stroke-width="1.2"/>
+<text x="448.0" y="242.0" fill="#1F1B2E" font-size="12.4" font-weight="700" font-family="Inter,Segoe UI,sans-serif">Gateway API</text>
+<text x="448.0" y="260.0" fill="#655E7A" font-size="11" font-family="Consolas,monospace">gateway_api.py</text>
+<rect x="644.0" y="221.0" width="192.0" height="56.0" rx="11" fill="#D4AA87"/>
+<rect x="644.0" y="218.0" width="192.0" height="56.0" rx="11" fill="url(#gc-sand)" stroke="#E4BA97" stroke-width="1.2"/>
+<text x="658.0" y="242.0" fill="#1F1B2E" font-size="12.4" font-weight="700" font-family="Inter,Segoe UI,sans-serif">Sentinel CLI</text>
+<text x="658.0" y="260.0" fill="#655E7A" font-size="11" font-family="Consolas,monospace">sentinel-cli.py</text>
+<rect x="434.0" y="321.0" width="192.0" height="56.0" rx="11" fill="#D4AA87"/>
+<rect x="434.0" y="318.0" width="192.0" height="56.0" rx="11" fill="url(#gc-sand)" stroke="#E4BA97" stroke-width="1.2"/>
+<text x="448.0" y="342.0" fill="#1F1B2E" font-size="12.4" font-weight="700" font-family="Inter,Segoe UI,sans-serif">Router</text>
+<text x="448.0" y="360.0" fill="#655E7A" font-size="11" font-family="Consolas,monospace">router.py</text>
+<rect x="156.0" y="533.0" width="192.0" height="56.0" rx="11" fill="#A7B9E6"/>
+<rect x="156.0" y="530.0" width="192.0" height="56.0" rx="11" fill="url(#gc-periwinkle)" stroke="#B7C7EF" stroke-width="1.2"/>
+<text x="170.0" y="554.0" fill="#1F1B2E" font-size="12.4" font-weight="700" font-family="Inter,Segoe UI,sans-serif">Mesh Policy</text>
+<text x="170.0" y="572.0" fill="#655E7A" font-size="11" font-family="Consolas,monospace">mesh-policy.toml</text>
+<rect x="502.0" y="533.0" width="192.0" height="56.0" rx="11" fill="#8EC7A4"/>
+<rect x="502.0" y="530.0" width="192.0" height="56.0" rx="11" fill="url(#gc-mint)" stroke="#9ED6B3" stroke-width="1.2"/>
+<text x="516.0" y="554.0" fill="#1F1B2E" font-size="12.4" font-weight="700" font-family="Inter,Segoe UI,sans-serif">Audit Log</text>
+<text x="516.0" y="572.0" fill="#655E7A" font-size="11" font-family="Consolas,monospace">audit_log.py</text>
+<rect x="712.0" y="533.0" width="192.0" height="56.0" rx="11" fill="#8EC7A4"/>
+<rect x="712.0" y="530.0" width="192.0" height="56.0" rx="11" fill="url(#gc-mint)" stroke="#9ED6B3" stroke-width="1.2"/>
+<text x="726.0" y="554.0" fill="#1F1B2E" font-size="12.4" font-weight="700" font-family="Inter,Segoe UI,sans-serif">Requirements</text>
+<text x="726.0" y="572.0" fill="#655E7A" font-size="11" font-family="Consolas,monospace">requirements.txt</text>
+</svg>

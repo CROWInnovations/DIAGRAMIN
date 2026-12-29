@@ -2,62 +2,48 @@
   <img src="static/img/diagramin-banner.png" alt="We Be Diagramin! — DIAGRAMIN Mascot Banner" width="540" />
 </p>
 
-# DIAGRAMIN
+<h1 align="center">DIAGRAMIN</h1>
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-7C3AED.svg)](./LICENSE)
-[![Version: 2.0.1](https://img.shields.io/badge/Version-2.0.1-9353F3.svg)](./VERSION)
-[![PQC: CNSA_2.0_ML--KEM--1024_&_ML--DSA--87](https://img.shields.io/badge/PQC-CNSA_2.0_ML--KEM--1024_%26_ML--DSA--87-4F46E5.svg)](#defense-in-depth-security--pqc-architecture)
-[![Privacy: 100% Local](https://img.shields.io/badge/Privacy-100%25_Local_On--Premise-10B981.svg)](#defense-in-depth-security--pqc-architecture)
+<p align="center">
+  <strong>Turn any Git repository or local project folder into an interactive 3D architecture map — 100% on your own computer.</strong>
+</p>
 
-**DIAGRAMIN `v2.0.1`** (*"We Be Diagramin!"*) is a **100% local, private, on-premise interactive 3D repository architecture studio, code-health & security-surface analyzer, SBOM ledger, and Mermaid Live Editor**.
+<p align="center">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-7C3AED.svg" alt="License: Apache-2.0" /></a>
+  <a href="./VERSION"><img src="https://img.shields.io/badge/Version-2.0.2-9353F3.svg" alt="Version: 2.0.2" /></a>
+  <a href="./docs/SECURITY.md"><img src="https://img.shields.io/badge/Privacy-100%25_Local_Zero_Cloud-10B981.svg" alt="100% Local" /></a>
+  <a href="./docs/SECURITY.md"><img src="https://img.shields.io/badge/Vault-Post--Quantum_Secured-4F46E5.svg" alt="Post-Quantum Secured" /></a>
+</p>
 
-Point it at **any** public or private Git repository (`github.com`, `gitlab.com`, `bitbucket.org`, `codeberg.org`, or allowlisted self-hosted Git), upload an air-gapped `.zip`/`.tar.gz` snapshot, or select any local workspace folder—and DIAGRAMIN maps your codebase into an interactive 3D pastel architecture diagram **without ever sending a single byte of code or credentials to a 3rd-party cloud**.
-
-![DIAGRAMIN v2.0.1 3D Architecture Studio](docs/screenshots/02-architecture-3d.png)
-
----
-
-## What's New in `v2.0.0` (20 Enterprise & Developer Capabilities)
-
-1. **3-Level Interactive Drill-Down (`System → Folder → File Symbols`)**: Click **`⤢ Drill Into Symbols`** on any folder or source file card to map internal classes, structs, functions, and intra-file call graphs powered by **`tree-sitter`** (`Python`, `JS/TS`, `Go`, `Rust`, `C`, `C++`) + Python `AST`.
-2. **4 Diagram Perspectives (`Views ▾`)**: Switch seamlessly between the **3D Pastel System Map**, **Execution Sequence Diagram**, **Database & Model ER Diagram**, and **Deployment & Build Topology**.
-3. **End-to-End Flow Tracer Lens**: Click any component to spotlight its complete upstream caller chain and downstream callee path while dimming unrelated noise.
-4. **Git Branch / Tag / Commit Architecture Diff**: Compare any two Git branches, tags, or commits visually on the 3D canvas (`+ ADDED`, `~ MODIFIED`, `- REMOVED`).
-5. **"Blast Radius" Upstream Impact Simulator**: Click any shared module or config to highlight every dependent service by hop distance (`IMPACT HOP 1..N`).
-6. **Git Tag & Branch Time-Travel Selector**: Switch branches or release tags straight from the header bar.
-7. **Animated Guided Camera Tour (`▶ Tour`)**: Smooth 100% local pan-and-zoom walkthrough across your architecture with live step captions.
-8. **"Ask This Codebase" Grounded Local AI Visual Q&A**: Ask architecture questions inside **`Info ▾`**; your local loopback LLM answers strictly from real repository files and highlights the cited 3D cards on the canvas.
-9. **1-Click Full Onboarding Docs `.zip` Pack**: Exports `ARCHITECTURE.md`, `SECURITY_AND_SBOM.md`, `diagram-3d.svg`, and `.mmd` diagrams in one archive.
-10. **Attack-Surface & Trust-Boundary Security Lens**: Statically badges public API/CLI entrypoints (`ENTRY BOUNDARY`), process execution (`PROCESS EXEC`), SQL/database sinks (`SQL / DB SINK`), and crypto/auth modules (`CRYPTO / AUTH`).
-11. **Code-Health & Circular-Dependency Heatmap**: Runs Tarjan's `O(V+E)` Strongly Connected Components algorithm to flag circular import loops (`CIRCULAR DEP`) and high-coupling hotspots.
-12. **Inert Lockfile SBOM & License Compliance Ledger**: Extracts third-party dependencies (`requirements.txt`, `pyproject.toml`, `package.json`, `Cargo.toml`, `go.mod`) and detects repository `LICENSE` posture without executing package managers.
-13. **Multi-Host Git Support**: Supports GitHub, GitLab, Bitbucket, Codeberg, and allowlisted self-hosted Gitea/Forgejo/GitLab Enterprise servers.
-14. **Monorepo Subpath Scoping & Air-Gapped `.zip`/`.tar.gz` Upload**: Scope huge monorepos to a single service directory (`packages/api`) or upload offline `.zip`/`.tar.gz` archives into a zip-bomb-protected sandbox.
-15. **Headless CLI & Git Pre-Commit Hook (`python3 -m app.cli`)**: Generate `.svg`, `ARCHITECTURE.md`, `.drawio`, `.excalidraw`, `.html`, and PQC attestations from scripts or Git hooks.
-16. **Standalone Offline `.html`, Draw.io (`.drawio`), & Excalidraw (`.excalidraw`) Exports**: Share single-file nonce-CSP interactive HTML maps or editable whiteboard files.
-17. **VS Code / Cursor / VSCodium Extension (`integrations/vscode-diagramin/`)**: View the 3D architecture map beside your editor and jump straight to clicked file lines.
-18. **Compiler-Grade `tree-sitter` Multi-Language Parsing**: Native symbol extraction for Python, TypeScript/JavaScript, Go, Rust, C, and C++ plus deterministic multi-language fallback.
-19. **Drag-to-Pin Custom 3D Layouts, Sticky Notes & Saved Views**: Hold `Shift + Drag` (or enable Drag-to-Pin in `Views ▾`) to customize card positions, attach plain-text sticky notes, and save named views to SQLite.
-20. **NIST CNSA 2.0 (`ML-KEM-1024`, `ML-DSA-87`) Vault, Signed Attestations & Tauri Desktop Wrapper**: Seals credentials and signs architecture/SBOM attestation bundles with CNSA 2.0 Category 5 hybrid post-quantum cryptography, plus `integrations/desktop-tauri/` for native desktop packaging.
+<p align="center">
+  <a href="#quick-start-3-commands">Quick Start</a> ·
+  <a href="#visual-tour--example-images">Example Images</a> ·
+  <a href="#toolbar-cheat-sheet">Toolbar Guide</a> ·
+  <a href="./docs/USER_GUIDE.md">Full User Guide</a> ·
+  <a href="./docs/CLI_AND_INTEGRATIONS.md">CLI &amp; VS Code</a> ·
+  <a href="./docs/SECURITY.md">Security</a>
+</p>
 
 ---
 
-## Screenshots
+![DIAGRAMIN 3D Architecture Map and Code Drawer](docs/screenshots/02-architecture-3d.png)
 
-### Home Omnibar Launcher (Multi-Host Git, Subpath Scoping & Air-Gapped Archive Upload)
-![DIAGRAMIN Home Omnibar](docs/screenshots/01-home-launcher.png)
+## What Is DIAGRAMIN?
 
-### Security Attack-Surface Lens & Animated Guided Tour (`▶ Tour`)
-![DIAGRAMIN Security Lens and Guided Tour](docs/screenshots/04-security-lens-and-tour.png)
+Online diagram websites look nice, **until they ask for access to your private repositories**.
 
-### 100% Local Split-Pane Mermaid Live Studio + AI Co-Pilot
-![DIAGRAMIN Local Mermaid Live Studio](docs/screenshots/03-local-mermaid-studio.png)
+**DIAGRAMIN** (*"We Be Diagramin!"*) gives you the same clean 3D pastel architecture maps, live Mermaid editor, and guided walkthroughs **entirely on your own machine (`127.0.0.1`)**:
+
+- **Zero Cloud Uploads**: Your source code, private repos, and tokens never leave your computer.
+- **Works on Any Repo**: Paste any **GitHub, GitLab, Bitbucket, or Codeberg** URL, pick a **local folder**, scope a **monorepo subfolder**, or drop in an offline **`.zip` / `.tar.gz`** archive.
+- **Click Any Card to Read Real Code**: Click a component to view its incoming/outgoing connections and source code, or click **`Drill ↘`** to zoom inside a file's classes and functions.
+- **Local AI Optional**: Automatically connects to local AI (`Ollama`, `llama.cpp`, `LM Studio`, `vLLM`) if you have one running—and falls back to an **instant `< 1 second` multi-language code scan** with zero GPU required.
 
 ---
 
-## Quick Start (Local Loopback Only)
+## Quick Start (3 Commands)
 
-DIAGRAMIN binds strictly to `127.0.0.1:8088` by default so it never broadcasts on your network unless you explicitly place it behind your own authenticated TLS reverse proxy.
+> **Requirements:** Python `3.11+` and `git` on Linux, macOS, or WSL2. (`run-local.sh` creates an isolated `.venv` and installs dependencies automatically on first run.)
 
 ```bash
 git clone https://github.com/CROWInnovations/DIAGRAMIN.git
@@ -65,49 +51,108 @@ cd DIAGRAMIN
 bash ./run-local.sh
 ```
 
-Then open `http://127.0.0.1:8088/` in your local browser.
+Now open **`http://127.0.0.1:8088/`** in your browser!
 
-### Headless CLI Usage
-
-```bash
-# Map any local repository or Git repo into 3D SVG, Markdown, Draw.io, Excalidraw & PQC Attestation
-.venv/bin/python -m app.cli map ./ \
-  --svg ./diagram-3d.svg \
-  --markdown ./ARCHITECTURE.md \
-  --drawio ./architecture.drawio \
-  --attestation ./architecture.pqc.json
-
-# Verify an ML-DSA-87 + Ed25519 signed architecture attestation bundle
-.venv/bin/python -m app.cli verify-attestation ./architecture.pqc.json
-
-# Install a Git pre-commit hook inside a local repository to keep architecture docs fresh
-.venv/bin/python -m app.cli install-hook /path/to/your-git-repo --docs-dir docs/architecture
-```
-
-### Optional Environment Variables
-
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `DIAGRAMIN_PORT` | `8088` | Local loopback port for `run-local.sh`. |
-| `DIAGRAMIN_PROJECTS_ROOT` | `~/Projects` | Local workspace directory allowed for `local/<project>` scanning. |
-| `DIAGRAMIN_ALLOWED_GIT_HOSTS` | `github.com,gitlab.com,bitbucket.org,codeberg.org` | Comma-separated additional Git HTTPS hosts permitted by the SSRF allowlist. |
-| `DIAGRAMIN_LLM_URL` | Auto-detect (`127.0.0.1:11434`, `:11435`, `:1234`, `:8000`) | Loopback OpenAI-compatible `/v1` endpoint (`Ollama`, `llama.cpp`, `LM Studio`, `vLLM`). |
-| `DIAGRAMIN_LLM_MODEL` | Auto-detect first loaded `/v1/models` ID | Specific local model identifier to request. |
+*(By default, DIAGRAMIN listens **only** on `127.0.0.1` so nothing is broadcast on your network.)*
 
 ---
 
-## Defense-in-Depth Security & PQC Architecture
+## Visual Tour & Example Images
 
-| Threat / Vector | DIAGRAMIN `v2.0.0` Enforcement |
+### 1. Paste Any Repo URL, Subfolder, or Offline `.zip` Archive
+Open the Home screen, paste any `https://github.com/owner/repo` (or `owner/repo`), optionally filter to a single monorepo subfolder, or click **`↑ Upload Archive`** for offline codebases:
+
+![Home Launcher Example](docs/screenshots/01-home-launcher.png)
+
+---
+
+### 2. Explore the 3D Map & Click Any Card to Inspect Source Code
+Every 3D card maps to a real file or folder in the repository. Click any card to open its incoming/outgoing dependencies, pin a sticky note, or read line-numbered source code:
+
+![3D Architecture Map and Code Inspector Example](docs/screenshots/02-architecture-3d.png)
+
+---
+
+### 3. Zoom Inside Any File (`Drill ↘`) to See Its Classes & Functions
+Want to look deeper? Double-click any card (or press **`Drill ↘`** in the code drawer) to generate a 3D map of the classes, structs, and functions inside that file—and use the **`← System`** breadcrumb at the top to jump right back out:
+
+![File Symbol Drill-Down Example](docs/screenshots/05-symbol-drilldown-3d.png)
+
+---
+
+### 4. Turn On Smart Lenses & Take an Animated Guided `▶ Tour`
+Open **`Lenses ▾`** to badge entry points, database/command sinks, circular imports, or Git branch changes right on the 3D cards—or click the purple **`▶ Tour`** button for an automated camera walkthrough:
+
+![Security Lens and Guided Camera Tour Example](docs/screenshots/04-security-lens-and-tour.png)
+
+---
+
+### 5. Switch Diagram Perspectives (`Views ▾`: 3D, Sequence, Database ER & Deployment)
+Need a sequence chart or database diagram from the exact same repo? Open **`Views ▾`** to switch between the **3D Pastel System Map**, **Execution Sequence**, **Database & Models (ER)**, and **Deployment & Build** views:
+
+![Execution Sequence Diagram View Example](docs/screenshots/06-sequence-view.png)
+
+---
+
+### 6. Edit Live in the 100% Local Split-Pane Mermaid Studio
+Click **`✎ Edit in Mermaid ↗`** to tweak the diagram side-by-side with instant preview—or type a plain-English request into **`✦ AI Rewrite`** without ever sending proprietary diagrams to `mermaid.live`:
+
+![Local Split-Pane Mermaid Live Studio Example](docs/screenshots/03-local-mermaid-studio.png)
+
+---
+
+### 7. Example Vector SVG Export (`↓ Export ▾` or Headless CLI)
+DIAGRAMIN exports crisp **2x Retina PNGs**, **3D Vector SVGs**, **Single-File Offline Interactive `.html`**, **Draw.io (`.drawio`)**, **Excalidraw (`.excalidraw`)**, and **1-Click Onboarding Docs `.zip` packs**. Here is a real 3D vector `.svg` exported directly by DIAGRAMIN:
+
+<p align="center">
+  <img src="docs/examples/sentinel-mesh-3d.svg" alt="Example Exported 3D Vector SVG Diagram" width="880" />
+</p>
+
+---
+
+## Toolbar Cheat Sheet
+
+| Top Bar Button | What It Does |
 | :--- | :--- |
-| **Post-Quantum Secret Storage & Attestations** | NIST FIPS 203 **`ML-KEM-1024 + X25519`** -> `HKDF-SHA-384` -> **`AES-256-GCM`** vault encryption (`0600` atomic writes) and FIPS 204 **`ML-DSA-87 + Ed25519`** composite signatures. |
-| **SQL Injection & Local DB Tampering** | 100% `?`-parameterized SQLite queries, `PRAGMA trusted_schema = OFF; PRAGMA cell_size_check = ON;`, and per-row domain-separated **`HMAC-SHA-384`** integrity tags (tampered rows fail closed). |
-| **XSS (DOM, SVG, Mermaid, & Exports)** | Strict `Content-Security-Policy` (`default-src 'self'`, `script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), DOM `textContent` / SVG `createElementNS`, Mermaid `securityLevel: "strict"` + directive sanitizer, and nonce-CSP standalone HTML exports. |
-| **Localhost Cross-Site CSRF & DoS** | `Origin` / `Sec-Fetch-Site` verification on all mutating `/api/*` endpoints, strict `Content-Length` byte caps (`256 KiB` JSON / `16 MiB` archives), and per-IP sliding-window rate limiting. |
-| **SSRF, Git Option Injection & Zip Bombs** | Allowlisted HTTPS Git hosts with DNS A/AAAA resolution blocking loopback, `169.254.0.0/16` metadata, IPv4-mapped IPv6, and private CIDRs; `http.followRedirects=false`, `core.hooksPath=/dev/null`, `core.symlinks=false`; archive unpacker enforcing `25:1` ratio, `64 MiB` total size, `2,500` file count, and zero symlinks/`..` traversal. |
-| **Per-Field Input Validation** | Rejects null/control characters (`0x00–0x1F`), `NaN`/`Infinity` coordinates, leading-dash Git refs, and secret files (`.env`, `.pem`, `.key`, SSH keys, inline tokens). |
+| **`⌕ Any Repo`** (or Mascot Logo) | Opens the Home screen so you can paste a new Git URL, pick a local workspace, or upload a `.zip`/`.tar.gz`. |
+| **`Views ▾`** | Switches between **3D System Map**, **Execution Sequence**, **Database ER**, and **Deployment** diagrams, plus lets you drag-to-pin cards and save custom layouts. |
+| **`Lenses ▾`** | Highlights **Security Attack Surface**, **Circular Imports & Hotspots**, **Blast Radius**, **End-to-End Flow Paths**, **Git Branch/Tag Diffs**, and the **SBOM Package & License Table**. |
+| **`Info ▾`** | Shows repo stats, lets you **Ask This Codebase** questions with your local AI, manages your optional encrypted GitHub token, and toggles **Pastel 3D / Midnight 3D** themes. |
+| **`↓ Export ▾`** | Downloads `.png`, `.svg`, 1-file interactive `.html`, full onboarding `.zip`, `.drawio`, `.excalidraw`, `.mmd`, `.md`, or a signed attestation `.json`. |
+| **`✎ Edit in Mermaid ↗`** | Opens the built-in local split-pane Mermaid code editor and live preview. |
+| **`▶ Tour`** | Flies the camera step-by-step from user entry points through core services and data storage. |
+| **`↻ Regenerate ▾`** | Re-runs mapping with a custom focus prompt, your local AI, or an instant 0-GPU code scan. |
 
-### Run Verification & Security Attack Suite
+---
+
+## Supported Languages
+
+Works out of the box across **Python**, **TypeScript / JavaScript**, **Go**, **Rust**, **C / C++**, **C# / .NET**, **Java / Kotlin**, **Shell**, **HTML / CSS**, **SQL**, and **Docker / Config** projects.
+
+---
+
+## Optional Settings & Local AI
+
+DIAGRAMIN works immediately with **zero configuration**. If you run a local AI model (`Ollama`, `llama.cpp` / `llama-server`, `LM Studio`, or `vLLM`), DIAGRAMIN auto-detects it on `127.0.0.1` to write richer summaries, custom diagram focus views, and codebase Q&A answers.
+
+| Environment Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `DIAGRAMIN_PORT` | `8088` | Local `127.0.0.1` port used by `run-local.sh`. |
+| `DIAGRAMIN_PROJECTS_ROOT` | `~/Projects` | Local parent folder shown under **Local Workspaces**. |
+| `DIAGRAMIN_LLM_URL` | Auto-detect (`127.0.0.1:11434`, `:11435`, `:1234`, `:8000`) | Local OpenAI-compatible `/v1` server URL. |
+| `DIAGRAMIN_LLM_MODEL` | First loaded `/v1/models` model | Specific local model name to use. |
+| `DIAGRAMIN_ALLOWED_GIT_HOSTS` | `github.com,gitlab.com,bitbucket.org,codeberg.org` | Extra self-hosted HTTPS Git domains allowed for cloning. |
+
+---
+
+## Documentation & Guides
+
+- **[User Guide (`docs/USER_GUIDE.md`)](./docs/USER_GUIDE.md)** — Easy walkthrough of every view, lens, drill-down, saved layout, and export format.
+- **[CLI, Pre-Commit Hook, VS Code & Desktop Guide (`docs/CLI_AND_INTEGRATIONS.md`)](./docs/CLI_AND_INTEGRATIONS.md)** — Generate diagrams from the terminal, automate `ARCHITECTURE.md` on commits, or run inside VS Code / Tauri.
+- **[Security & Privacy Architecture (`docs/SECURITY.md`)](./docs/SECURITY.md)** — How DIAGRAMIN protects your private repos, encrypts tokens with Post-Quantum Cryptography, and blocks XSS, SQL injection, CSRF, SSRF, and archive attacks.
+- **[Changelog (`CHANGELOG.md`)](./CHANGELOG.md)** — Release history.
+
+### Run the Automated Verification & Security Test Suite
 
 ```bash
 .venv/bin/pytest -v
@@ -115,7 +160,7 @@ Then open `http://127.0.0.1:8088/` in your local browser.
 
 ---
 
-## License & Trademark Notice
+## License & Attribution
 
 Copyright 2026 **CROW Innovations**.
 

@@ -1,6 +1,6 @@
 # Copyright 2026 CROW Innovations
 # SPDX-License-Identifier: Apache-2.0
-"""DIAGRAMIN v2.0.1 FastAPI Backend (`127.0.0.1:8088` local loopback by default).
+"""DIAGRAMIN v2.0.2 FastAPI Backend (`127.0.0.1:8088` local loopback by default).
 
 Security Hardening:
 - Strict per-field Pydantic + regex/range/control-char validation (`app/security.py`).
@@ -537,7 +537,7 @@ def create_app(
     rate_limiter = SlidingRateLimiter(rate_per_min=240, burst=80)
 
     app = FastAPI(
-        title="DIAGRAMIN v2.0.1 — Private Local 3D Repository Architecture Studio",
+        title="DIAGRAMIN v2.0.2 — Private Local 3D Repository Architecture Studio",
         version=__version__,
         docs_url=None,
         redoc_url=None,

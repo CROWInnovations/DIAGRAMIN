@@ -1,4 +1,4 @@
-/* DIAGRAMIN v2.0.1 Frontend Controller — Full 20-Capability Private Local 3D Studio */
+/* DIAGRAMIN v2.0.2 Frontend Controller — Full 20-Capability Private Local 3D Studio */
 (function () {
   "use strict";
 
@@ -250,6 +250,15 @@
     try {
       const { svg } = await window.mermaid.render(`mmd_view_${state.renderSeq}`, mmdSrc);
       container.innerHTML = svg;
+      const svgEl = container.querySelector("svg");
+      if (svgEl) {
+        const vb = svgEl.viewBox && svgEl.viewBox.baseVal;
+        if (vb && vb.width > 0 && vb.height > 0) {
+          svgEl.setAttribute("width", String(Math.ceil(vb.width)));
+          svgEl.setAttribute("height", String(Math.ceil(vb.height)));
+        }
+        svgEl.style.maxWidth = "none";
+      }
       syncSelectedHighlight();
       if (!skipFit) requestAnimationFrame(() => fitDiagramToViewport());
     } catch (err) {

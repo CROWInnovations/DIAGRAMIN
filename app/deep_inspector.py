@@ -1022,7 +1022,7 @@ def export_drawio_xml(scene: dict[str, Any], repo_name: str) -> str:
     rname = escape_xml_attr(repo_name)
     return (
         f'<?xml version="1.0" encoding="UTF-8"?>\n'
-        f'<mxfile host="DIAGRAMIN" version="2.0.1"><diagram id="arch" name="{rname}">'
+        f'<mxfile host="DIAGRAMIN" version="2.0.2"><diagram id="arch" name="{rname}">'
         f'<mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" page="1">'
         f"<root>{''.join(cells)}</root></mxGraphModel></diagram></mxfile>\n"
     )

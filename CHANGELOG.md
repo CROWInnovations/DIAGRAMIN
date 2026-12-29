@@ -2,6 +2,11 @@
 
 All notable changes to **DIAGRAMIN** are documented in this file.
 
+## [2.0.2] - 2026-12-29
+
+### Added
+- **Streamlined Beginner-Friendly `README.md`, Dedicated Guides & Expanded Example Gallery**: Reorganized `README.md` into an easy-to-follow visual walkthrough with 6 showcase screenshots (including 3-level symbol drill-down `05-symbol-drilldown-3d.png` and Execution Sequence perspective `06-sequence-view.png`), an exported 3D vector SVG example (`docs/examples/sentinel-mesh-3d.svg`), a plain-English Toolbar Cheat Sheet, and dedicated guides in `docs/USER_GUIDE.md`, `docs/CLI_AND_INTEGRATIONS.md`, and `docs/SECURITY.md`.
+
 ## [2.0.1] - 2026-12-29
 
 ### Added
