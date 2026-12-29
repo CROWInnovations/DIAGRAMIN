@@ -1,4 +1,4 @@
-/* DIAGRAMIN v2.0.0 Frontend Controller — Full 20-Capability Private Local 3D Studio */
+/* DIAGRAMIN v2.0.1 Frontend Controller — Full 20-Capability Private Local 3D Studio */
 (function () {
   "use strict";
 
@@ -896,12 +896,14 @@
 
   function bindUi() {
     // Home Launcher & Archive Upload
-    $("btnHomeLauncher").addEventListener("click", () => {
+    const openHomeOverlay = () => {
       closeAllPopovers();
       $("homeOverlay").classList.remove("hidden");
       if (state.currentAnalysis) $("btnCloseHomeOverlay").classList.remove("hidden");
       $("inputHomeOmnibar").focus();
-    });
+    };
+    $("btnHomeLauncher").addEventListener("click", openHomeOverlay);
+    $("imgHeaderMascot")?.addEventListener("click", openHomeOverlay);
     $("btnCloseHomeOverlay").addEventListener("click", () => $("homeOverlay").classList.add("hidden"));
     const launchFromHome = () => {
       const val = ($("inputHomeOmnibar").value || "").trim();

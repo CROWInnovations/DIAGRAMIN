@@ -1,4 +1,4 @@
-/* DIAGRAMIN v2.0.0 — 3D Pastel Tactile Architecture SVG Renderer
+/* DIAGRAMIN v2.0.1 — 3D Pastel Tactile Architecture SVG Renderer
  *
  * Supports:
  * - 3D shaded actor spheres, pastel domain trays, 3D beveled cards, and rounded
@@ -17,23 +17,23 @@
   const PALETTES = {
     rose: {
       groupTop: "#F8E1E5", groupBot: "#F3D3D9", groupBorder: "#E5B7C0", groupTitle: "#825760",
-      cardTop: "#FFFFFF", cardMid: "#FFFDFE", cardBot: "#F6E2E6", cardBorder: "#E2BAC2", cardLip: "#D4ABB4"
+      cardTop: "#FFFFFF", cardMid: "#FFFDFE", cardBot: "#F6E2E6", cardBorder: "#E2BAC2", cardLip: "#D2A6B0"
     },
     sand: {
-      groupTop: "#F6E9DC", groupBot: "#EFE0CF", groupBorder: "#DEC6AC", groupTitle: "#77634C",
-      cardTop: "#FFFFFF", cardMid: "#FFFEFC", cardBot: "#F6EBE0", cardBorder: "#DFC9B1", cardLip: "#CFB69B"
+      groupTop: "#FCEAD9", groupBot: "#F7DBC3", groupBorder: "#E4BA97", groupTitle: "#7A573B",
+      cardTop: "#FFFFFF", cardMid: "#FFFDFA", cardBot: "#FCE8D7", cardBorder: "#E5BE9D", cardLip: "#D4AA87"
     },
     periwinkle: {
       groupTop: "#E1E8FC", groupBot: "#D5DFFA", groupBorder: "#B7C7EF", groupTitle: "#526391",
       cardTop: "#FFFFFF", cardMid: "#FCFDFE", cardBot: "#E7EEFC", cardBorder: "#BAC8EE", cardLip: "#A7B9E6"
     },
     mint: {
-      groupTop: "#DDF2E6", groupBot: "#D1ECDD", groupBorder: "#AFDAC2", groupTitle: "#4B765E",
-      cardTop: "#FFFFFF", cardMid: "#FCFFFD", cardBot: "#E5F5EC", cardBorder: "#B3DDC5", cardLip: "#9ECDB3"
+      groupTop: "#D8F5E2", groupBot: "#C7EED5", groupBorder: "#9ED6B3", groupTitle: "#3E6F52",
+      cardTop: "#FFFFFF", cardMid: "#FAFFFC", cardBot: "#DFF6E7", cardBorder: "#A3DAB8", cardLip: "#8EC7A4"
     },
     lilac: {
-      groupTop: "#ECE2FC", groupBot: "#E1D3FA", groupBorder: "#C6B2EC", groupTitle: "#65508F",
-      cardTop: "#FFFFFF", cardMid: "#FDFCFF", cardBot: "#EFE7FC", cardBorder: "#C8B6EC", cardLip: "#B6A1E2"
+      groupTop: "#EAE0FE", groupBot: "#DECFFE", groupBorder: "#BFA9F2", groupTitle: "#5D458E",
+      cardTop: "#FFFFFF", cardMid: "#FDFBFF", cardBot: "#EDE4FE", cardBorder: "#C2ADF2", cardLip: "#AD96E4"
     },
     aqua: {
       groupTop: "#DCF1F6", groupBot: "#CFEAF1", groupBorder: "#ADD6E2", groupTitle: "#4A7583",

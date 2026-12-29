@@ -2,6 +2,11 @@
 
 All notable changes to **DIAGRAMIN** are documented in this file.
 
+## [2.0.1] - 2026-12-29
+
+### Added
+- **"We Be Diagramin!" Mascot Banner & Playful Sticker Theme Polish**: Added the metadata-sanitized die-cut mascot banner (`static/img/diagramin-banner.png`) to the Home launcher, top-left studio header, and `README.md`, paired with logo-matched pastel lilac/mint/peach 3D card tones, warm sticker-cream canvas tint, deep-plum + electric-violet 3D action pills, die-cut sticker rim on the Home card, tricolor badge accent, and matching `</>` SVG favicon.
+
 ## [2.0.0] - 2026-12-29
 
 ### Added

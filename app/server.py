@@ -1,6 +1,6 @@
 # Copyright 2026 CROW Innovations
 # SPDX-License-Identifier: Apache-2.0
-"""DIAGRAMIN v2.0.0 FastAPI Backend (`127.0.0.1:8088` local loopback by default).
+"""DIAGRAMIN v2.0.1 FastAPI Backend (`127.0.0.1:8088` local loopback by default).
 
 Security Hardening:
 - Strict per-field Pydantic + regex/range/control-char validation (`app/security.py`).
@@ -537,7 +537,7 @@ def create_app(
     rate_limiter = SlidingRateLimiter(rate_per_min=240, burst=80)
 
     app = FastAPI(
-        title="DIAGRAMIN v2.0.0 — Private Local 3D Repository Architecture Studio",
+        title="DIAGRAMIN v2.0.1 — Private Local 3D Repository Architecture Studio",
         version=__version__,
         docs_url=None,
         redoc_url=None,
@@ -1146,9 +1146,11 @@ def create_app(
     @app.get("/favicon.ico")
     async def serve_favicon() -> Response:
         svg = (
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
-            '<rect width="32" height="32" rx="6" fill="#EDE4FC" stroke="#8B5CF6" stroke-width="2"/>'
-            '<text x="16" y="21" text-anchor="middle" fill="#5B21B6" font-family="monospace" font-weight="bold" font-size="13">&lt;/&gt;</text>'
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">'
+            '<rect x="1" y="2" width="34" height="33" rx="9" fill="#FAF5E8"/>'
+            '<rect x="3" y="5" width="30" height="28" rx="7" fill="#23143B"/>'
+            '<rect x="3" y="3" width="30" height="28" rx="7" fill="#D5C4FC" stroke="#23143B" stroke-width="2.2"/>'
+            '<text x="18" y="22" text-anchor="middle" fill="#1F1334" font-family="monospace" font-weight="900" font-size="13.5">&lt;/&gt;</text>'
             "</svg>"
         )
         return Response(content=svg, media_type="image/svg+xml")

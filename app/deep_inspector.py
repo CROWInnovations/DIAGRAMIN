@@ -830,11 +830,11 @@ def inspect_directory_scene(repo_root: Path, rel_dir: str) -> dict[str, Any]:
 # 6. Pure-Python 3D Pastel SVG + Draw.io + Excalidraw + Standalone HTML Exporters
 # ---------------------------------------------------------------------------
 PALETTES_PY = {
-    "rose": ("#F8E1E5", "#F3D3D9", "#E5B7C0", "#825760", "#F6E2E6", "#D4ABB4"),
-    "sand": ("#F6E9DC", "#EFE0CF", "#DEC6AC", "#77634C", "#F6EBE0", "#CFB69B"),
+    "rose": ("#F8E1E5", "#F3D3D9", "#E5B7C0", "#825760", "#F6E2E6", "#D2A6B0"),
+    "sand": ("#FCEAD9", "#F7DBC3", "#E4BA97", "#7A573B", "#FCE8D7", "#D4AA87"),
     "periwinkle": ("#E1E8FC", "#D5DFFA", "#B7C7EF", "#526391", "#E7EEFC", "#A7B9E6"),
-    "mint": ("#DDF2E6", "#D1ECDD", "#AFDAC2", "#4B765E", "#E5F5EC", "#9ECDB3"),
-    "lilac": ("#ECE2FC", "#E1D3FA", "#C6B2EC", "#65508F", "#EFE7FC", "#B6A1E2"),
+    "mint": ("#D8F5E2", "#C7EED5", "#9ED6B3", "#3E6F52", "#DFF6E7", "#8EC7A4"),
+    "lilac": ("#EAE0FE", "#DECFFE", "#BFA9F2", "#5D458E", "#EDE4FE", "#AD96E4"),
     "aqua": ("#DCF1F6", "#CFEAF1", "#ADD6E2", "#4A7583", "#E4F4F8", "#9CC8D6"),
 }
 
@@ -1022,7 +1022,7 @@ def export_drawio_xml(scene: dict[str, Any], repo_name: str) -> str:
     rname = escape_xml_attr(repo_name)
     return (
         f'<?xml version="1.0" encoding="UTF-8"?>\n'
-        f'<mxfile host="DIAGRAMIN" version="2.0.0"><diagram id="arch" name="{rname}">'
+        f'<mxfile host="DIAGRAMIN" version="2.0.1"><diagram id="arch" name="{rname}">'
         f'<mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" page="1">'
         f"<root>{''.join(cells)}</root></mxGraphModel></diagram></mxfile>\n"
     )

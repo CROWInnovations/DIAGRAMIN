@@ -1,15 +1,19 @@
+<p align="center">
+  <img src="static/img/diagramin-banner.png" alt="We Be Diagramin! — DIAGRAMIN Mascot Banner" width="540" />
+</p>
+
 # DIAGRAMIN
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-7C3AED.svg)](./LICENSE)
-[![Version: 2.0.0](https://img.shields.io/badge/Version-2.0.0-9353F3.svg)](./VERSION)
+[![Version: 2.0.1](https://img.shields.io/badge/Version-2.0.1-9353F3.svg)](./VERSION)
 [![PQC: CNSA_2.0_ML--KEM--1024_&_ML--DSA--87](https://img.shields.io/badge/PQC-CNSA_2.0_ML--KEM--1024_%26_ML--DSA--87-4F46E5.svg)](#defense-in-depth-security--pqc-architecture)
 [![Privacy: 100% Local](https://img.shields.io/badge/Privacy-100%25_Local_On--Premise-10B981.svg)](#defense-in-depth-security--pqc-architecture)
 
-**DIAGRAMIN `v2.0.0`** is a **100% local, private, on-premise interactive 3D repository architecture studio, code-health & security-surface analyzer, SBOM ledger, and Mermaid Live Editor**.
+**DIAGRAMIN `v2.0.1`** (*"We Be Diagramin!"*) is a **100% local, private, on-premise interactive 3D repository architecture studio, code-health & security-surface analyzer, SBOM ledger, and Mermaid Live Editor**.
 
 Point it at **any** public or private Git repository (`github.com`, `gitlab.com`, `bitbucket.org`, `codeberg.org`, or allowlisted self-hosted Git), upload an air-gapped `.zip`/`.tar.gz` snapshot, or select any local workspace folder—and DIAGRAMIN maps your codebase into an interactive 3D pastel architecture diagram **without ever sending a single byte of code or credentials to a 3rd-party cloud**.
 
-![DIAGRAMIN v2.0.0 3D Architecture Studio](docs/screenshots/02-architecture-3d.png)
+![DIAGRAMIN v2.0.1 3D Architecture Studio](docs/screenshots/02-architecture-3d.png)
 
 ---
 

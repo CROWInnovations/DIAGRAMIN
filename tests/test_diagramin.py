@@ -1,6 +1,6 @@
 # Copyright 2026 CROW Innovations
 # SPDX-License-Identifier: Apache-2.0
-"""Comprehensive Functional, PQC CNSA 2.0, Input Validation & Attack-Resistance Suite for DIAGRAMIN v2.0.0."""
+"""Comprehensive Functional, PQC CNSA 2.0, Input Validation & Attack-Resistance Suite for DIAGRAMIN v2.0.1."""
 
 from __future__ import annotations
 
@@ -181,8 +181,11 @@ def test_v2_capabilities_drilldown_lenses_diff_qa_views_and_exports(tmp_path: Pa
     assert h.status_code == 200
     assert h.headers["X-Frame-Options"] == "DENY"
     assert "frame-ancestors 'none'" in h.headers["Content-Security-Policy"]
-    assert h.json()["version"] == "2.0.0"
+    assert h.json()["version"] == "2.0.1"
     assert h.json()["tree_sitter_languages"] >= 5
+
+    banner_r = client.get("/static/img/diagramin-banner.png")
+    assert banner_r.status_code == 200 and banner_r.content.startswith(b"\x89PNG\r\n\x1a\n")
 
     # 1. Full v2.0.0 analysis: 3D scene, Tarjan circular import health, Security Surface, SBOM, Extra Views, Guided Tour
     resp = client.post(

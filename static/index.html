@@ -3,13 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DIAGRAMIN v2.0 — Private Local 3D GitDiagram Studio</title>
+  <title>DIAGRAMIN v2.0.1 — We Be Diagramin! Private Local 3D Studio</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <!-- Top GitDiagram 3D Pastel Header -->
   <header class="gd-header">
     <div class="gd-title-group">
+      <img
+        src="/static/img/diagramin-banner.png"
+        alt="We Be Diagramin!"
+        class="gd-brand-sticker"
+        id="imgHeaderMascot"
+        title="We Be Diagramin! — Open Home Launcher"
+      />
       <button class="pill-3d" id="btnHomeLauncher" title="Open any Git repository, monorepo subpath, or offline archive" style="height:34px;padding:0 11px;font-size:12.5px;">
         <span>⌕ Any Repo</span>
       </button>
@@ -224,13 +231,15 @@
     <div class="gd-home-overlay" id="homeOverlay">
       <div class="gd-home-card">
         <div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-            <h1 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-0.02em;">
-              DIAGRAMIN <span style="font-weight:500;color:#7B6F92;font-size:17px;">v2.0 · Private Local 3D GitDiagram</span>
-            </h1>
-            <button class="pill-3d hidden" id="btnCloseHomeOverlay" style="height:30px;padding:0 11px;font-size:12px;">Back to Diagram ✕</button>
+          <div class="gd-home-banner-row">
+            <img
+              src="/static/img/diagramin-banner.png"
+              alt="We Be Diagramin! — Local 3D Repository Architecture Studio"
+              class="gd-home-banner"
+            />
+            <button class="pill-3d hidden" id="btnCloseHomeOverlay" style="position:absolute;top:2px;right:0;height:30px;padding:0 11px;font-size:12px;">Back to Diagram ✕</button>
           </div>
-          <p style="margin:6px 0 0 0;font-size:13.5px;color:#52496B;">
+          <p style="margin:6px 0 0 0;font-size:13.3px;color:#4B4164;text-align:center;">
             Paste <strong>any</strong> GitHub, GitLab, Bitbucket, or Codeberg URL (`https://github.com/owner/repo`), scope a monorepo subfolder, or upload an offline `.zip`/`.tar.gz` archive—mapped 100% locally on your machine.
           </p>
         </div>

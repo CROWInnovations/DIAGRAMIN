@@ -3,26 +3,26 @@
   --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Consolas", "Cascadia Mono", monospace;
 
-  --shell-bg-top: #EAE0FB;
-  --shell-bg-mid: #E2D5F8;
-  --shell-bg-bot: #DBCcf5;
+  --shell-bg-top: #ECE1FB;
+  --shell-bg-mid: #E4D6F8;
+  --shell-bg-bot: #DDD0F5;
 
-  --canvas-bg-top: #F8F4FE;
-  --canvas-bg-bot: #F4EEFC;
+  --canvas-bg-top: #FBF8F3;
+  --canvas-bg-bot: #F5EFFB;
 
-  --ink-strong: #1E1A2D;
-  --ink-owner: #7B6F92;
-  --ink-body: #3E3752;
-  --ink-muted: #6E6684;
+  --ink-strong: #1A1228;
+  --ink-owner: #75688F;
+  --ink-body: #3B3350;
+  --ink-muted: #6A6182;
 
   --pill-bg-top: #FFFFFF;
-  --pill-bg-bot: #F4EFFB;
-  --pill-border: #D2C5EA;
-  --pill-lip: #C3B4E0;
+  --pill-bg-bot: #F6F1FB;
+  --pill-border: #D0C2E8;
+  --pill-lip: #BEAEE0;
 
-  --purple-top: #B478FF;
-  --purple-bot: #914FF1;
-  --purple-lip: #7635D9;
+  --purple-top: #A35BFF;
+  --purple-bot: #782CEB;
+  --purple-lip: #31195C;
 }
 
 /* Optional Midnight Dark Canvas Mode (selectable inside Info -> Theme) */
@@ -96,6 +96,8 @@ body {
   align-items: baseline;
   gap: 2px;
   font-family: var(--font-sans);
+  white-space: nowrap;
+  min-width: 0;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -105,24 +107,29 @@ body {
 }
 
 .gd-owner {
-  font-size: 22px;
+  font-size: 19.5px;
   font-weight: 500;
   color: var(--ink-owner);
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .gd-slash {
-  font-size: 22px;
+  font-size: 19.5px;
   font-weight: 400;
   color: var(--ink-owner);
   margin: 0 2px;
 }
 
 .gd-repo {
-  font-size: 22px;
+  font-size: 19.5px;
   font-weight: 800;
   color: var(--ink-strong);
   letter-spacing: -0.02em;
+  white-space: nowrap;
+  max-width: 245px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .gd-chevron {
@@ -132,16 +139,43 @@ body {
   align-self: center;
 }
 
+.gd-brand-sticker {
+  height: 36px;
+  width: auto;
+  display: block;
+  cursor: pointer;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(38, 18, 72, 0.16));
+  transition: transform 0.14s ease;
+}
+
+.gd-brand-sticker:hover {
+  transform: scale(1.05) rotate(-1.5deg);
+}
+
 .gd-local-badge {
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  padding: 3px 8px;
+  padding: 3px 9px 3px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(176, 160, 214, 0.55);
-  color: #554874;
+  background: rgba(255, 252, 246, 0.78);
+  border: 1px solid rgba(176, 160, 214, 0.62);
+  color: #4D3F6D;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gd-local-badge::before {
+  content: "";
+  width: 15px;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #E02E2E 0% 33%, #F2C21A 33% 67%, #199449 67% 100%);
+  box-shadow: 0 0 0 1px rgba(32, 18, 56, 0.16);
+  flex-shrink: 0;
 }
 
 html[data-canvas-theme="midnight"] .gd-local-badge {
@@ -154,7 +188,8 @@ html[data-canvas-theme="midnight"] .gd-local-badge {
 .gd-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .gd-menu-anchor {
@@ -163,7 +198,7 @@ html[data-canvas-theme="midnight"] .gd-local-badge {
 
 .pill-3d {
   height: 36px;
-  padding: 0 15px;
+  padding: 0 12.5px;
   border-radius: 11px;
   border: 1px solid var(--pill-border);
   background: linear-gradient(180deg, var(--pill-bg-top) 0%, var(--pill-bg-bot) 100%);
@@ -204,12 +239,12 @@ html[data-canvas-theme="midnight"] .gd-local-badge {
 
 /* Signature 3D Vivid Purple Action Pill (matching "Video" pill in screenshot) */
 .pill-3d-purple {
-  border-color: #8743EA;
+  border-color: #6B23DC;
   background: linear-gradient(180deg, var(--purple-top) 0%, var(--purple-bot) 100%);
   color: #FFFFFF;
   box-shadow:
     0 2.5px 0 var(--purple-lip),
-    0 6px 14px rgba(136, 74, 238, 0.32),
+    0 6px 14px rgba(120, 44, 235, 0.28),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
 }
 
@@ -628,19 +663,49 @@ html[data-canvas-theme="midnight"] .gd-home-overlay {
 }
 
 .gd-home-card {
+  position: relative;
   width: min(780px, 94%);
-  background: linear-gradient(180deg, #FFFFFF 0%, #F8F3FE 100%);
-  border: 1.5px solid #D1C3EA;
+  background: linear-gradient(180deg, #FFFDF9 0%, #F7F1FE 100%);
+  border: 2px solid #2A1949;
   border-radius: 22px;
-  padding: 28px 30px;
+  padding: 18px 28px 22px 28px;
   box-shadow:
-    0 5px 0 #C3B3E1,
-    0 20px 48px rgba(78, 52, 132, 0.14),
+    0 0 0 3.5px #FAF5E8,
+    0 6px 0 #311D59,
+    0 22px 48px rgba(62, 36, 112, 0.17),
     inset 0 2px 0 #FFFFFF;
-  color: #1E1A2D;
+  color: #1A1228;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.gd-home-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  background: linear-gradient(90deg, #E02E2E 0% 33.3%, #F2C21A 33.3% 66.6%, #199449 66.6% 100%);
+}
+
+.gd-home-banner-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding-top: 2px;
+}
+
+.gd-home-banner {
+  height: 122px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(34, 16, 68, 0.13));
 }
 
 .gd-omnibar-row {
