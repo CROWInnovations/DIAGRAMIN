@@ -1,0 +1,18 @@
+[project]
+name = "diagramin"
+version = "1.0.0"
+description = "100% Local Private Interactive 3D Repository Architecture Diagrammer & Mermaid Live Studio"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "CROW Innovations" }]
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.29.0",
+    "httpx>=0.27.0",
+    "cryptography>=43.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,832 @@
+/* DIAGRAMIN — GitDiagram 3D Pastel Tactile Lavender Design System */
+:root {
+  --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", "Cascadia Mono", monospace;
+
+  --shell-bg-top: #EAE0FB;
+  --shell-bg-mid: #E2D5F8;
+  --shell-bg-bot: #DBCcf5;
+
+  --canvas-bg-top: #F8F4FE;
+  --canvas-bg-bot: #F4EEFC;
+
+  --ink-strong: #1E1A2D;
+  --ink-owner: #7B6F92;
+  --ink-body: #3E3752;
+  --ink-muted: #6E6684;
+
+  --pill-bg-top: #FFFFFF;
+  --pill-bg-bot: #F4EFFB;
+  --pill-border: #D2C5EA;
+  --pill-lip: #C3B4E0;
+
+  --purple-top: #B478FF;
+  --purple-bot: #914FF1;
+  --purple-lip: #7635D9;
+}
+
+/* Optional Midnight Dark Canvas Mode (selectable inside Info -> Theme) */
+html[data-canvas-theme="midnight"] {
+  --shell-bg-top: #131122;
+  --shell-bg-mid: #171429;
+  --shell-bg-bot: #110F1F;
+  --canvas-bg-top: #1C1930;
+  --canvas-bg-bot: #171528;
+  --ink-strong: #F3EFFD;
+  --ink-owner: #A398BE;
+  --ink-body: #D6CEEA;
+  --ink-muted: #9B90B5;
+  --pill-bg-top: #2A2544;
+  --pill-bg-bot: #211D38;
+  --pill-border: #3D3561;
+  --pill-lip: #151226;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--ink-strong);
+  background: linear-gradient(180deg, var(--shell-bg-top) 0%, var(--shell-bg-mid) 55%, var(--shell-bg-bot) 100%);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Minimal GitDiagram Header */
+.gd-header {
+  height: 62px;
+  padding: 0 22px 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 25;
+}
+
+.gd-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gd-repo-trigger {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 4px 10px 4px 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: var(--font-sans);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.gd-repo-trigger:hover {
+  background: rgba(255, 255, 255, 0.45);
+  border-color: rgba(190, 174, 224, 0.55);
+}
+
+.gd-owner {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--ink-owner);
+  letter-spacing: -0.01em;
+}
+
+.gd-slash {
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--ink-owner);
+  margin: 0 2px;
+}
+
+.gd-repo {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink-strong);
+  letter-spacing: -0.02em;
+}
+
+.gd-chevron {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-left: 6px;
+  align-self: center;
+}
+
+.gd-local-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(176, 160, 214, 0.55);
+  color: #554874;
+  white-space: nowrap;
+}
+
+html[data-canvas-theme="midnight"] .gd-local-badge {
+  background: rgba(42, 37, 68, 0.85);
+  border-color: #463D6E;
+  color: #C9BFE4;
+}
+
+/* Top-Right 3D Tactile Pill Toolbar */
+.gd-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gd-menu-anchor {
+  position: relative;
+}
+
+.pill-3d {
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 11px;
+  border: 1px solid var(--pill-border);
+  background: linear-gradient(180deg, var(--pill-bg-top) 0%, var(--pill-bg-bot) 100%);
+  color: var(--ink-strong);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  box-shadow:
+    0 2.5px 0 var(--pill-lip),
+    0 5px 11px rgba(84, 60, 135, 0.11),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+}
+
+.pill-3d:hover {
+  filter: brightness(1.02);
+  transform: translateY(-0.5px);
+}
+
+.pill-3d:active {
+  transform: translateY(1.5px);
+  box-shadow:
+    0 1px 0 var(--pill-lip),
+    0 2px 5px rgba(84, 60, 135, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.pill-3d:focus-visible {
+  outline: 2px solid #9353F3;
+  outline-offset: 2px;
+}
+
+/* Signature 3D Vivid Purple Action Pill (matching "Video" pill in screenshot) */
+.pill-3d-purple {
+  border-color: #8743EA;
+  background: linear-gradient(180deg, var(--purple-top) 0%, var(--purple-bot) 100%);
+  color: #FFFFFF;
+  box-shadow:
+    0 2.5px 0 var(--purple-lip),
+    0 6px 14px rgba(136, 74, 238, 0.32),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+}
+
+.pill-3d-purple .play-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+}
+
+/* Main Rounded 3D Pastel Stage Card */
+.gd-stage-outer {
+  flex: 1;
+  min-height: 0;
+  margin: 0 18px 18px 18px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--canvas-bg-top) 0%, var(--canvas-bg-bot) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    0 12px 32px rgba(88, 63, 138, 0.11),
+    inset 0 2px 1px rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(186, 168, 224, 0.48);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+}
+
+html[data-canvas-theme="midnight"] .gd-stage-outer {
+  border-color: rgba(94, 82, 145, 0.45);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Floating Top-Right 3D Zoom Controls (`[ - 82% + ]  [ Fit 100% ]  [ ⤢ ]`) */
+.gd-zoom-hud {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 15;
+}
+
+.zoom-cluster-3d {
+  height: 36px;
+  padding: 0 6px;
+  border-radius: 11px;
+  border: 1px solid var(--pill-border);
+  background: linear-gradient(180deg, var(--pill-bg-top) 0%, var(--pill-bg-bot) 100%);
+  box-shadow:
+    0 2.5px 0 var(--pill-lip),
+    0 5px 12px rgba(84, 60, 135, 0.10),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.zoom-btn {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-body);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.zoom-btn:hover {
+  background: rgba(155, 132, 212, 0.14);
+}
+
+.zoom-btn.active-fit {
+  background: rgba(164, 140, 224, 0.20);
+  color: var(--ink-strong);
+}
+
+.zoom-readout {
+  min-width: 44px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Floating Custom Focus / Local Qwen 3.8 Bar (toggled by Purple Focus/AI pill) */
+.gd-focus-bar {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--pill-border);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F5F0FC 100%);
+  box-shadow: 0 3px 0 var(--pill-lip), 0 10px 24px rgba(82, 58, 132, 0.15);
+  width: min(560px, calc(100% - 340px));
+}
+
+.gd-focus-bar.hidden {
+  display: none;
+}
+
+.gd-focus-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: #1E1A2D;
+  outline: none;
+}
+
+/* Interactive Pan/Zoom Stage Viewport */
+.gd-viewport {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: grab;
+  position: relative;
+}
+
+.gd-viewport.panning {
+  cursor: grabbing;
+}
+
+.gd-transform-layer {
+  transform-origin: 0 0;
+  display: inline-block;
+  will-change: transform;
+}
+
+/* 3D SVG Card Hover & Active Selection Physics */
+.diagramin-3d-svg g.card-3d {
+  cursor: pointer;
+  transition: transform 0.13s ease, filter 0.13s ease;
+}
+
+.diagramin-3d-svg g.card-3d:hover {
+  transform: translateY(-2px);
+}
+
+.diagramin-3d-svg g.card-3d:hover rect.card-face {
+  stroke: #8B5CF6;
+  stroke-width: 1.8px;
+}
+
+.diagramin-3d-svg g.card-3d.active-selected-node rect.card-face {
+  stroke: #7C3AED;
+  stroke-width: 2.4px;
+}
+
+/* Popover Dropdown Menus (Info, Export, Regenerate, Repo Switcher) */
+.gd-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 230px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8F4FE 100%);
+  border: 1px solid #CFC1E8;
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow:
+    0 3px 0 #C4B5E1,
+    0 14px 34px rgba(74, 50, 125, 0.18);
+  z-index: 50;
+  color: #1E1A2D;
+}
+
+.gd-popover.left-aligned {
+  left: 0;
+  right: auto;
+  width: 400px;
+}
+
+.gd-popover.wide-info {
+  width: 440px;
+  padding: 14px 16px;
+}
+
+.llm-gen-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #F1E9FE;
+  border: 1px solid #D3BDF8;
+  color: #5B21B6;
+  font-size: 11.2px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.lang-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0 4px 0;
+}
+
+.lang-chip {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #F3EEFC;
+  border: 1px solid #DDD0F4;
+  color: #3E3556;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.gd-popover.hidden {
+  display: none;
+}
+
+.menu-item {
+  width: 100%;
+  padding: 8px 11px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #262038;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.menu-item:hover {
+  background: #EFE7FC;
+  color: #5B21B6;
+}
+
+.menu-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: #776C90;
+}
+
+.menu-divider {
+  height: 1px;
+  background: #E5DCF6;
+  margin: 6px 4px;
+}
+
+/* Repo Switcher Input & Local Project Pills */
+.gd-input {
+  width: 100%;
+}
+
+.pastel-input {
+  width: 100%;
+  height: 35px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid #CBBCE6;
+  background: #FFFFFF;
+  color: #1E1A2D;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.pastel-input:focus {
+  outline: none;
+  border-color: #8B5CF6;
+}
+
+.local-repo-list {
+  max-height: 250px;
+  overflow-y: auto;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* Right Floating 3D Code & Dependency Inspector Card */
+.gd-inspector {
+  position: absolute;
+  top: 64px;
+  right: 18px;
+  bottom: 18px;
+  width: min(460px, 42vw);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8F4FE 100%);
+  border: 1.5px solid #CFC2E9;
+  border-radius: 16px;
+  box-shadow:
+    0 4px 0 #C2B2DF,
+    0 16px 36px rgba(72, 48, 122, 0.18);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 20;
+  color: #1E1A2D;
+}
+
+.gd-inspector.hidden {
+  display: none;
+}
+
+.insp-head {
+  padding: 12px 14px;
+  border-bottom: 1px solid #E6DDF7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(244, 237, 253, 0.65);
+}
+
+.insp-title {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #5B21B6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insp-sub {
+  font-size: 11.5px;
+  color: #6E6585;
+}
+
+.insp-deps {
+  padding: 9px 14px;
+  border-bottom: 1px solid #E6DDF7;
+  background: #FAF7FE;
+  max-height: 135px;
+  overflow-y: auto;
+}
+
+.dep-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 4px 2px 0;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid #D5C8EC;
+  background: #FFFFFF;
+  color: #2E2744;
+  font-size: 11.2px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1.5px 0 #C8B9E4;
+}
+
+.dep-chip:hover {
+  border-color: #8B5CF6;
+  color: #5B21B6;
+}
+
+.insp-code-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 14px;
+  background: #FDFBFF;
+}
+
+.insp-pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.8px;
+  line-height: 1.52;
+  color: #251F37;
+  white-space: pre;
+  tab-size: 4;
+}
+
+/* Modal for Edit in Mermaid */
+/* GitDiagram Home Launcher Card (shown on `/` or when clicking `New Repo`) */
+.gd-home-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(180deg, rgba(248, 244, 254, 0.96) 0%, rgba(242, 234, 252, 0.98) 100%);
+  overflow-y: auto;
+}
+
+html[data-canvas-theme="midnight"] .gd-home-overlay {
+  background: linear-gradient(180deg, rgba(26, 23, 45, 0.96) 0%, rgba(21, 18, 38, 0.98) 100%);
+}
+
+.gd-home-overlay.hidden {
+  display: none;
+}
+
+.gd-home-card {
+  width: min(780px, 94%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8F3FE 100%);
+  border: 1.5px solid #D1C3EA;
+  border-radius: 22px;
+  padding: 28px 30px;
+  box-shadow:
+    0 5px 0 #C3B3E1,
+    0 20px 48px rgba(78, 52, 132, 0.14),
+    inset 0 2px 0 #FFFFFF;
+  color: #1E1A2D;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.gd-omnibar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px 7px 14px;
+  border-radius: 15px;
+  border: 1.5px solid #C6B5E5;
+  background: #FFFFFF;
+  box-shadow: inset 0 2px 4px rgba(90, 65, 140, 0.06);
+}
+
+.gd-omnibar-row:focus-within {
+  border-color: #8B5CF6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+}
+
+.gd-omnibar-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: #1E1A2D;
+  outline: none;
+}
+
+.repo-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-height: 124px;
+  overflow-y: auto;
+  padding-bottom: 3px;
+}
+
+.repo-pick-chip {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid #D3C5EC;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4EEFC 100%);
+  box-shadow: 0 2px 0 #C6B6E3;
+  color: #2B2342;
+  font-family: var(--font-mono);
+  font-size: 11.8px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.repo-pick-chip:hover {
+  border-color: #8B5CF6;
+  color: #5B21B6;
+  transform: translateY(-1px);
+}
+
+/* Full Local Split-Pane Mermaid Live Editor Studio Modal */
+.gd-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(34, 22, 62, 0.42);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 70;
+}
+
+.gd-modal-backdrop.hidden {
+  display: none;
+}
+
+.gd-modal-studio {
+  width: min(1320px, 95vw);
+  height: min(840px, 91vh);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F2FE 100%);
+  border: 1.5px solid #CEC0E8;
+  border-radius: 20px;
+  padding: 16px 18px;
+  box-shadow: 0 5px 0 #BFB0DD, 0 24px 56px rgba(54, 34, 98, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #1E1A2D;
+}
+
+.mmd-ai-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: #F4EEFD;
+  border: 1px solid #D5C5F0;
+}
+
+.mmd-split-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(340px, 44%) 1fr;
+  gap: 14px;
+}
+
+.mmd-pane {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #D5C7EC;
+  border-radius: 14px;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+.mmd-pane-head {
+  height: 36px;
+  padding: 0 12px;
+  background: #F6F1FD;
+  border-bottom: 1px solid #E5DCF6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #554A70;
+}
+
+.mermaid-editor-area {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: none;
+  background: #FDFBFF;
+  color: #241E38;
+  font-family: var(--font-mono);
+  font-size: 12.2px;
+  line-height: 1.5;
+  padding: 12px 14px;
+  resize: none;
+  outline: none;
+}
+
+.mmd-preview-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #FAF7FE;
+  background-image: radial-gradient(#E2D7F5 1px, transparent 1px);
+  background-size: 18px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.mmd-status-ok {
+  color: #059669;
+  font-weight: 700;
+}
+
+.mmd-status-err {
+  color: #DC2626;
+  font-weight: 700;
+}
+
+.gd-toast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #231C38;
+  color: #FFFFFF;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(35, 28, 56, 0.28);
+  z-index: 90;
+}
+
+.gd-toast.hidden,
+.hidden {
+  display: none !important;
+}

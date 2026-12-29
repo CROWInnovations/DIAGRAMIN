@@ -1,0 +1,21 @@
+DIAGRAMIN
+Copyright 2026 CROW Innovations (https://github.com/CROWInnovations)
+
+This product includes software originally developed by CROW Innovations.
+
+MANDATORY ATTRIBUTION & TRADEMARK RESERVATION (Apache License 2.0, Sections 4 & 6)
+----------------------------------------------------------------------------------
+1. Any redistribution or Derivative Work of DIAGRAMIN, in Source or Object form,
+   must retain this NOTICE file and prominently state any modifications made to
+   original files in accordance with Section 4 of the Apache License, Version 2.0.
+2. Pursuant to Section 6 of the Apache License, Version 2.0, this License grants
+   NO permission to use the "CROW Innovations" or "DIAGRAMIN" trade names,
+   trademarks, service marks, or logos to endorse, brand, or market derivative
+   products or hosted third-party services without prior written authorization
+   from CROW Innovations.
+
+THIRD-PARTY COMPONENT NOTICES
+-----------------------------
+- Mermaid.js (`static/vendor/mermaid.min.js`):
+  Copyright (c) Knut Sveidqvist and Mermaid contributors.
+  Distributed under the MIT License (https://github.com/mermaid-js/mermaid).
