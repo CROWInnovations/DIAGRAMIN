@@ -2,6 +2,27 @@
 
 All notable changes to **DIAGRAMIN** are documented in this file.
 
+## [2.0.0] - 2026-12-29
+
+### Added
+- **3-Level Interactive Drill-Down (`System → Directory → File Symbols`)**: Compiler-grade `tree-sitter` (`Python`, `JavaScript/TypeScript`, `Go`, `Rust`, `C`, `C++`) + Python `AST` symbol & intra-file call-graph parser (`POST /api/drilldown`) with interactive breadcrumb navigation.
+- **Multi-Perspective Diagram Engine (`Views ▾`)**: Instant switching between the **3D Pastel System Map**, **Execution Sequence Diagram**, **Database & Model ER Diagram**, and **Deployment & Build Topology**, plus drag-to-pin custom 3D card layouts, sticky notes, and SQLite saved views (`/api/views`).
+- **Interactive Architecture & Security Lenses (`Lenses ▾`)**:
+  - **Attack-Surface & Trust-Boundary Security Lens** (`ENTRY BOUNDARY`, `PROCESS EXEC`, `SQL / DB SINK`, `CRYPTO / AUTH`).
+  - **Code-Health & Tarjan `O(V+E)` Circular-Dependency Heatmap** (`CIRCULAR DEP`, `HIGH COUPLING`, isolated modules).
+  - **End-to-End Flow Tracer** and **Upstream "Blast Radius" Impact Simulator** (`IMPACT HOP 1..N`).
+  - **Git Branch / Tag / Commit Architecture Diff & Time-Travel Selector** (`+ ADDED`, `~ MODIFIED`, `- REMOVED` via `/api/git/refs` and `/api/git/diff`).
+  - **Inert Lockfile & Manifest SBOM + License Compliance Ledger** (`requirements.txt`, `pyproject.toml`, `package.json`, `Cargo.toml`, `go.mod`, `LICENSE`).
+- **Animated Guided Camera Tour (`▶ Tour`)**: Smooth automated pan-and-zoom walkthrough across entrypoints, core engines, and storage layers—100% local replacement for cloud video generators.
+- **"Ask This Codebase" Grounded Local AI Visual Q&A (`POST /api/qa`)**: Answers architecture questions strictly grounded in verified repository files and highlights cited 3D component cards on the canvas.
+- **Expanded Export & Attestation Suite (`↓ Export ▾`)**: High-DPI PNG, 3D Vector SVG, Single-File Offline Interactive `.html` (nonce-CSP), 1-Click Onboarding Docs `.zip` (`ARCHITECTURE.md`, `SECURITY_AND_SBOM.md`, `diagram-3d.svg`, `.mmd` suite), Editable Draw.io (`.drawio`), Editable Excalidraw (`.excalidraw`), and PQC-Signed Architecture & SBOM Attestation Bundles (`.json`).
+- **Multi-Host Git, Monorepo Subpath Scoping & Air-Gapped Archive Sandbox**: Supports `github.com`, `gitlab.com`, `bitbucket.org`, `codeberg.org`, and allowlisted enterprise Git hosts, monorepo `--subpath` scoping, and zip-bomb/symlink-hardened `.zip`/`.tar.gz` uploads (`POST /api/upload-archive`).
+- **Headless CLI, Pre-Commit Hook, VS Code Extension & Tauri Desktop Config**: Added `python3 -m app.cli` (`diagramin map`, `verify-attestation`, `install-hook`), `integrations/vscode-diagramin/`, and `integrations/desktop-tauri/`.
+
+### Security
+- **Upgraded PQC Vault & Attestations to NIST CNSA 2.0 Category 5**: `ML-KEM-1024 + X25519` hybrid key encapsulation (`HKDF-SHA-384` -> `AES-256-GCM`) and `ML-DSA-87 + Ed25519` composite signatures (backward-compatible with `v1.0.0` `ML-KEM-768` / `ML-DSA-65` envelopes).
+- **Comprehensive Application & Database Attack Hardening**: Added `HMAC-SHA-384` SQLite row tamper authentication (`PRAGMA trusted_schema=OFF; PRAGMA cell_size_check=ON;`), strict per-field Pydantic/regex/control-char/finite-float validation, Mermaid/SVG/HTML/XML XSS sanitization, localhost cross-origin CSRF protection, DNS-resolving SSRF IP blocks (`127.0.0.0/8`, `169.254.0.0/16`, IPv4-mapped IPv6, private CIDRs, `http.followRedirects=false`), per-IP sliding rate limiting, and `X-Frame-Options: DENY` + strict `Content-Security-Policy`.
+
 ## [1.0.0] - 2026-12-29
 
 ### Added

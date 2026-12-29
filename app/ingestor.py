@@ -1,21 +1,25 @@
-"""Hardened Local & GitHub Repository Ingestor with OPSEC Secret Shield.
+# Copyright 2026 CROW Innovations
+# SPDX-License-Identifier: Apache-2.0
+"""Hardened Local, Multi-Host Git, Monorepo & Air-Gapped Archive Ingestor.
 
 Security invariants:
 1. Local workspaces strictly sandboxed inside configured allowed_roots using
    os.path.realpath() containment (blocking symlink traversal & `..` escapes).
-2. GitHub cloning fixed exclusively to `https://github.com/<owner>/<repo>.git`
-   with strict identifier regexes (zero SSRF, zero `--upload-pack` git option
-   injection), `-c core.symlinks=false`, `-c submodule.recurse=false`, and
-   ephemeral `GIT_CONFIG_*` header auth (PAT never touches argv or `.git/config`).
-3. OPSEC Secret Shield blocks reading `.env`, private keys (`.pem`, `.key`,
-   `.pfx`, `id_ed25519`), vaults, and scrubs inline token patterns so private
-   credentials never leak into Mermaid diagrams, code previews, or LLM prompts.
+2. Multi-host Git cloning (`github.com`, `gitlab.com`, `bitbucket.org`, `codeberg.org`,
+   and operator-allowlisted hosts) protected by DNS SSRF validation, strict regexes
+   (zero `--upload-pack` git option injection), `-c core.symlinks=false`,
+   `-c submodule.recurse=false`, `-c core.hooksPath=/dev/null`, `-c http.followRedirects=false`,
+   and ephemeral `GIT_CONFIG_*` header auth (PAT never touches argv or `.git/config`).
+3. Air-gapped `.zip`/`.tar.gz` archive uploads unpacked via zip-bomb & symlink guard.
+4. OPSEC Secret Shield blocks reading `.env`, private keys, and vaults, and scrubs
+   inline token patterns before code inspection or LLM prompt generation.
 """
 
 from __future__ import annotations
 
 import base64
 import fnmatch
+import hashlib
 import json
 import os
 import re
@@ -26,10 +30,19 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
+
+from .security import (
+    DEFAULT_PUBLIC_GIT_HOSTS,
+    extract_archive_safely,
+    reject_control_chars,
+    validate_git_host_ssrf,
+    validate_git_ref,
+    validate_subpath,
+)
 
 OWNER_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9_.-]{0,78}[A-Za-z0-9])?$")
 REPO_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$")
-BRANCH_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_./-]{0,119}$")
 LOCAL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$")
 
 IGNORED_DIRS = {
@@ -135,6 +148,7 @@ BINARY_EXTENSIONS = {
 INLINE_SECRET_PATTERNS = [
     (re.compile(r"\b(gh" + r"[pousr]_[A-Za-z0-9_]{20,255})\b"), "[REDACTED_GITHUB_TOKEN]"),
     (re.compile(r"\b(github" + r"_pat_[A-Za-z0-9_]{20,255})\b"), "[REDACTED_GITHUB_PAT]"),
+    (re.compile(r"\b(gl" + r"pat-[A-Za-z0-9_-]{20,255})\b"), "[REDACTED_GITLAB_PAT]"),
     (re.compile(r"\b(s" + r"k-[A-Za-z0-9_-]{20,255})\b"), "[REDACTED_API_KEY]"),
     (re.compile(r"\b(AK" + r"IA[0-9A-Z]{16})\b"), "[REDACTED_AWS_KEY]"),
     (
@@ -147,7 +161,6 @@ INLINE_SECRET_PATTERNS = [
 
 
 def is_secret_path(rel_path: str) -> bool:
-    """Return True if a relative repository path matches OPSEC secret/key rules."""
     norm = rel_path.replace("\\", "/").strip("/")
     if not norm:
         return False
@@ -163,7 +176,6 @@ def is_secret_path(rel_path: str) -> bool:
 
 
 def scrub_inline_secrets(text: str) -> str:
-    """Redact accidental inline tokens or private keys from file text."""
     out = text
     for regex, repl in INLINE_SECRET_PATTERNS:
         out = regex.sub(repl, out)
@@ -172,29 +184,42 @@ def scrub_inline_secrets(text: str) -> str:
 
 @dataclass
 class ResolvedRepo:
-    source: str  # "local" | "github"
-    display_name: str  # e.g. "pallets/click" or "local/my-service"
-    slug: str  # cache key e.g. "local__my-service" or "github__pallets__click"
+    source: str  # "local" | "github" | "git" | "archive"
+    display_name: str
+    slug: str
     root_path: Path
+    scan_path: Path
+    subpath: str
     owner: str
     repo: str
     branch: str
     github_url: str
     commit_hash: str
+    git_host: str = "github.com"
 
 
 class RepoIngestor:
-    """Sandboxed local workspace discovery & authenticated private/public GitHub cloner."""
+    """Sandboxed local workspace, multi-host Git, monorepo subpath, and archive ingestor."""
 
     def __init__(self, allowed_local_roots: list[Path], cache_dir: Path) -> None:
         self.allowed_roots = [Path(os.path.realpath(str(p))) for p in allowed_local_roots]
         self.cache_dir = Path(os.path.realpath(str(cache_dir)))
         self.repos_cache_dir = self.cache_dir / "repos"
+        self.archives_cache_dir = self.cache_dir / "archives"
         self.repos_cache_dir.mkdir(parents=True, exist_ok=True)
+        self.archives_cache_dir.mkdir(parents=True, exist_ok=True)
         self._cached_gh_login: tuple[float, str] | None = None
 
+    @property
+    def extra_allowed_git_hosts(self) -> set[str]:
+        raw = os.environ.get("DIAGRAMIN_ALLOWED_GIT_HOSTS", "")
+        return {h.strip().lower() for h in raw.split(",") if h.strip()}
+
+    @property
+    def allow_private_git_hosts(self) -> bool:
+        return os.environ.get("DIAGRAMIN_ALLOW_PRIVATE_GIT_HOSTS", "") == "1"
+
     def get_local_gh_auth(self, allow_cli: bool = True) -> tuple[str, str]:
-        """Return (username, token) from local `gh` CLI if authenticated and permitted."""
         if not allow_cli or not shutil.which("gh"):
             return ("", "")
         token = ""
@@ -237,7 +262,6 @@ class RepoIngestor:
         return (user, token)
 
     def list_local_projects(self) -> list[dict[str, Any]]:
-        """Discover local repositories/projects under allowed roots."""
         projects: list[dict[str, Any]] = []
         seen: set[str] = set()
         for root in self.allowed_roots:
@@ -251,7 +275,6 @@ class RepoIngestor:
                     continue
                 if str(real_child) in seen:
                     continue
-                # Must look like a software project (git repo, README, or code dirs)
                 has_git = (real_child / ".git").exists()
                 has_code = any(
                     (real_child / marker).exists()
@@ -291,8 +314,6 @@ class RepoIngestor:
     def list_github_repos(
         self, github_token: str = "", allow_cli: bool = True, limit: int = 36
     ) -> list[dict[str, Any]]:
-        """List authenticated user's private & public GitHub repositories locally."""
-        # 1. If a dedicated PAT is sealed in PQC vault, query api.github.com directly
         if github_token and not allow_cli:
             try:
                 req = urllib.request.Request(
@@ -300,7 +321,7 @@ class RepoIngestor:
                     headers={
                         "Authorization": f"Bearer {github_token}",
                         "Accept": "application/vnd.github+json",
-                        "User-Agent": "DIAGRAMIN-Local/1.0",
+                        "User-Agent": "DIAGRAMIN-Local/2.0",
                     },
                 )
                 with urllib.request.urlopen(req, timeout=6.0) as resp:
@@ -317,7 +338,6 @@ class RepoIngestor:
             except Exception:
                 return []
 
-        # 2. Otherwise use local authenticated `gh repo list` if allowed
         if allow_cli and shutil.which("gh"):
             try:
                 proc = subprocess.run(
@@ -350,6 +370,33 @@ class RepoIngestor:
                 pass
         return []
 
+    def ingest_uploaded_archive(self, filename: str, raw_bytes: bytes) -> ResolvedRepo:
+        """Unpack an air-gapped `.zip` or `.tar.gz` archive safely into an isolated sandbox."""
+        digest = hashlib.sha384(raw_bytes).hexdigest()[:16]
+        stem = re.sub(r"[^A-Za-z0-9_.-]+", "-", Path(filename or "archive").stem)
+        if stem.endswith(".tar"):
+            stem = stem[:-4]
+        stem = stem.strip("-.")[:48] or "archive"
+        slug = f"archive__{stem}__{digest}"
+        dest_dir = self.archives_cache_dir / slug
+        if dest_dir.exists():
+            shutil.rmtree(dest_dir, ignore_errors=True)
+        unpacked_root = extract_archive_safely(raw_bytes, filename, dest_dir)
+        return ResolvedRepo(
+            source="archive",
+            display_name=f"archive/{stem}",
+            slug=slug,
+            root_path=unpacked_root,
+            scan_path=unpacked_root,
+            subpath="",
+            owner="archive",
+            repo=stem,
+            branch="snapshot",
+            github_url="",
+            commit_hash=digest[:12],
+            git_host="",
+        )
+
     def resolve_target(
         self,
         target: str,
@@ -357,35 +404,52 @@ class RepoIngestor:
         branch: str = "",
         github_token: str = "",
         force_refresh: bool = False,
+        subpath: str = "",
+        host_tokens: dict[str, str] | None = None,
     ) -> ResolvedRepo:
-        """Resolve a local project name, `owner/repo`, or GitHub URL to a sandboxed directory."""
-        cleaned = (target or "").strip()
+        """Resolve a local project, archive slug, `owner/repo`, or multi-host Git URL."""
+        cleaned = reject_control_chars((target or "").strip(), "target", max_len=320)
         if not cleaned:
             raise ValueError("Repository target cannot be empty")
-        if "\x00" in cleaned or ".." in cleaned or "\\" in cleaned:
+        if ".." in cleaned or "\\" in cleaned:
             raise ValueError("Invalid characters or path traversal in target")
 
-        # Strip query string or fragment from pasted browser URLs
+        clean_branch = validate_git_ref(branch, allow_empty=True)
+        clean_subpath = validate_subpath(subpath)
+
+        # Resolve previously uploaded air-gapped archive
+        if cleaned.startswith("archive/") or cleaned.startswith("archive__"):
+            return self._resolve_existing_archive(cleaned, clean_subpath)
+
         cleaned = cleaned.split("?", 1)[0].split("#", 1)[0].strip()
 
-        # Strip https://github.com/ or gitdiagram.com/ URL prefixes cleanly (reject any other http(s) host for SSRF safety!)
-        matched_prefix = False
-        for prefix in (
-            "https://github.com/",
-            "http://github.com/",
-            "https://www.github.com/",
-            "github.com/",
-            "https://gitdiagram.com/",
-            "http://gitdiagram.com/",
-            "gitdiagram.com/",
-        ):
-            if cleaned.lower().startswith(prefix):
-                cleaned = cleaned[len(prefix) :]
-                matched_prefix = True
-                break
-
-        if not matched_prefix and "://" in cleaned:
-            raise ValueError("Only github.com repository URLs or owner/repo targets are supported")
+        git_host = "github.com"
+        if "://" in cleaned:
+            parsed = urlparse(cleaned)
+            if parsed.scheme != "https":
+                raise ValueError("Only HTTPS Git repository URLs are supported (plain HTTP is prohibited)")
+            raw_host = (parsed.netloc or "").strip().lower()
+            if raw_host in {"gitdiagram.com", "www.gitdiagram.com"}:
+                git_host = "github.com"
+            else:
+                git_host = validate_git_host_ssrf(
+                    raw_host,
+                    extra_allowed_hosts=self.extra_allowed_git_hosts,
+                    allow_private_ips=self.allow_private_git_hosts,
+                )
+            cleaned = (parsed.path or "").strip("/")
+        else:
+            for known_h in sorted(DEFAULT_PUBLIC_GIT_HOSTS | self.extra_allowed_git_hosts, key=len, reverse=True):
+                if cleaned.lower().startswith(f"{known_h}/"):
+                    git_host = validate_git_host_ssrf(
+                        known_h,
+                        extra_allowed_hosts=self.extra_allowed_git_hosts,
+                        allow_private_ips=self.allow_private_git_hosts,
+                    )
+                    cleaned = cleaned[len(known_h) + 1 :]
+                    break
+            if cleaned.lower().startswith("gitdiagram.com/"):
+                cleaned = cleaned[len("gitdiagram.com/") :]
 
         cleaned = cleaned.strip("/")
         if cleaned.endswith(".git"):
@@ -393,68 +457,265 @@ class RepoIngestor:
         if cleaned.endswith(".md"):
             cleaned = cleaned[:-3]
 
-        # Support `/tree/<branch>/...`, `/blob/<branch>/...`, `/commits/<branch>`, `/pulls`, `/issues` in pasted GitHub URLs
-        for seg in ("/tree/", "/blob/", "/commits/"):
+        # Extract `/tree/<branch>/<optional_subpath>` or `/-/tree/<branch>/<optional_subpath>` (GitLab)
+        for seg in ("/-/tree/", "/-/blob/", "/tree/", "/blob/", "/commits/"):
             if seg in cleaned:
                 base_part, rest = cleaned.split(seg, 1)
                 cleaned = base_part.strip("/")
-                if not branch and rest:
-                    cand_branch = rest.split("/", 1)[0].strip()
-                    if cand_branch and BRANCH_RE.match(cand_branch):
-                        branch = cand_branch
+                if rest:
+                    seg_parts = [p for p in rest.split("/") if p]
+                    if seg_parts and not clean_branch:
+                        clean_branch = validate_git_ref(seg_parts[0], allow_empty=True)
+                    if len(seg_parts) > 1 and not clean_subpath and seg in {"/-/tree/", "/tree/"}:
+                        clean_subpath = validate_subpath("/".join(seg_parts[1:]))
                 break
 
         parts_all = [p for p in cleaned.split("/") if p]
-        if len(parts_all) > 2 and parts_all[2].lower() in {"pulls", "pull", "issues", "actions", "releases", "wiki", "security", "pulse"}:
+        if len(parts_all) > 2 and parts_all[2].lower() in {
+            "pulls",
+            "pull",
+            "issues",
+            "actions",
+            "releases",
+            "wiki",
+            "security",
+            "pulse",
+            "-",
+        }:
             parts_all = parts_all[:2]
-        cleaned = "/".join(parts_all)
 
-        if branch:
-            if branch.startswith("-") or ".." in branch or not BRANCH_RE.match(branch):
-                raise ValueError("Invalid branch name")
+        if len(parts_all) == 1:
+            return self._apply_subpath(self._resolve_local_by_name(parts_all[0]), clean_subpath)
 
-        parts = [p for p in cleaned.split("/") if p]
-        if len(parts) == 1:
-            return self._resolve_local_by_name(parts[0])
+        if len(parts_all) == 2 and parts_all[0].lower() == "local":
+            return self._apply_subpath(self._resolve_local_by_name(parts_all[1]), clean_subpath)
 
-        if len(parts) == 2 and parts[0].lower() == "local":
-            return self._resolve_local_by_name(parts[1])
+        # Support `owner/repo/sub/dir` monorepo shorthand when >2 segments are provided
+        if len(parts_all) > 2 and not clean_subpath:
+            clean_subpath = validate_subpath("/".join(parts_all[2:]))
+            parts_all = parts_all[:2]
 
-        if len(parts) != 2:
+        if len(parts_all) != 2:
             raise ValueError(
-                "Target must be a local project name, 'local/<project>', or '<owner>/<repo>'"
+                "Target must be a local project, 'local/<project>', or '<owner>/<repo>'"
             )
 
-        owner, repo = parts[0], parts[1]
+        owner, repo = parts_all[0], parts_all[1]
         self._validate_owner_repo(owner, repo)
 
         if source_mode == "local":
-            return self._resolve_local_matching_owner_repo(owner, repo)
+            return self._apply_subpath(
+                self._resolve_local_matching_owner_repo(owner, repo), clean_subpath
+            )
 
-        if source_mode == "auto":
-            # Prefer instant local disk repository if it exists in allowed workspaces
+        if source_mode == "auto" and git_host == "github.com":
             try:
-                return self._resolve_local_matching_owner_repo(owner, repo)
+                return self._apply_subpath(
+                    self._resolve_local_matching_owner_repo(owner, repo), clean_subpath
+                )
             except FileNotFoundError:
                 pass
 
-        return self._clone_or_refresh_github(
+        # Re-verify DNS SSRF guard even on default `github.com` right before network clone
+        validate_git_host_ssrf(
+            git_host,
+            extra_allowed_hosts=self.extra_allowed_git_hosts,
+            allow_private_ips=self.allow_private_git_hosts,
+        )
+        effective_tok = github_token if git_host == "github.com" else (host_tokens or {}).get(git_host, "")
+
+        resolved = self._clone_or_refresh_git(
+            git_host=git_host,
             owner=owner,
             repo=repo,
-            branch=branch,
-            github_token=github_token,
+            branch=clean_branch,
+            auth_token=effective_tok,
             force_refresh=force_refresh,
         )
+        return self._apply_subpath(resolved, clean_subpath)
+
+    def _apply_subpath(self, resolved: ResolvedRepo, subpath: str) -> ResolvedRepo:
+        if not subpath:
+            return resolved
+        base_real = Path(os.path.realpath(str(resolved.root_path)))
+        cand = base_real / subpath
+        if cand.is_symlink():
+            raise PermissionError("Symlink monorepo subpath blocked")
+        sub_real = Path(os.path.realpath(str(cand)))
+        if sub_real != base_real and base_real not in sub_real.parents:
+            raise PermissionError("Monorepo subpath escapes repository root")
+        if not sub_real.is_dir():
+            raise FileNotFoundError(f"Monorepo subpath not found: {subpath}")
+
+        return ResolvedRepo(
+            source=resolved.source,
+            display_name=f"{resolved.display_name}/{subpath}",
+            slug=f"{resolved.slug}__sub_{subpath.replace('/', '_')}",
+            root_path=base_real,
+            scan_path=sub_real,
+            subpath=subpath,
+            owner=resolved.owner,
+            repo=resolved.repo,
+            branch=resolved.branch,
+            github_url=resolved.github_url,
+            commit_hash=resolved.commit_hash,
+            git_host=resolved.git_host,
+        )
+
+    def _resolve_existing_archive(self, archive_ref: str, subpath: str) -> ResolvedRepo:
+        key = archive_ref.split("/", 1)[-1]
+        for child in self.archives_cache_dir.iterdir():
+            if child.is_dir() and (child.name == key or f"archive__{key}" in child.name):
+                top_entries = [p for p in child.iterdir() if not p.name.startswith(".")]
+                root_p = (
+                    Path(os.path.realpath(str(top_entries[0])))
+                    if len(top_entries) == 1 and top_entries[0].is_dir()
+                    else Path(os.path.realpath(str(child)))
+                )
+                parts = child.name.split("__")
+                repo_lbl = parts[1] if len(parts) >= 2 else child.name
+                commit_h = parts[2][:12] if len(parts) >= 3 else ""
+                base = ResolvedRepo(
+                    source="archive",
+                    display_name=f"archive/{repo_lbl}",
+                    slug=child.name,
+                    root_path=root_p,
+                    scan_path=root_p,
+                    subpath="",
+                    owner="archive",
+                    repo=repo_lbl,
+                    branch="snapshot",
+                    github_url="",
+                    commit_hash=commit_h,
+                    git_host="",
+                )
+                return self._apply_subpath(base, subpath)
+        raise FileNotFoundError(f"Archive snapshot not found: {archive_ref}")
+
+    def list_git_refs(self, resolved: ResolvedRepo) -> dict[str, Any]:
+        """List validated tags and branches for time-travel & architecture diff comparison."""
+        git_dir = resolved.root_path / ".git"
+        if not git_dir.is_dir() or git_dir.is_symlink():
+            return {"branches": [], "tags": [], "head": resolved.commit_hash}
+
+        def _run_git(args: list[str]) -> list[str]:
+            try:
+                p = subprocess.run(
+                    ["git", "-C", str(resolved.root_path), *args],
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                    check=False,
+                )
+                if p.returncode != 0:
+                    return []
+                out = []
+                for ln in p.stdout.splitlines():
+                    s = ln.strip()
+                    if s and not s.startswith("-") and ".." not in s:
+                        try:
+                            out.append(validate_git_ref(s, allow_empty=False))
+                        except ValueError:
+                            continue
+                return out[:30]
+            except Exception:
+                return []
+
+        tags = _run_git(["tag", "--sort=-creatordate"])
+        branches = _run_git(["for-each-ref", "--format=%(refname:short)", "refs/heads/", "refs/remotes/origin/"])
+        clean_branches = []
+        for b in branches:
+            b_short = b[7:] if b.startswith("origin/") else b
+            if b_short != "HEAD" and b_short not in clean_branches:
+                clean_branches.append(b_short)
+
+        commits = []
+        try:
+            cp = subprocess.run(
+                ["git", "-C", str(resolved.root_path), "log", "-n", "15", "--format=%h|%s"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
+            )
+            if cp.returncode == 0:
+                for ln in cp.stdout.splitlines():
+                    if "|" in ln:
+                        sha, subj = ln.split("|", 1)
+                        sha = sha.strip()
+                        if re.match(r"^[0-9a-f]{6,40}$", sha):
+                            commits.append({"sha": sha, "subject": subj.strip()[:80]})
+        except Exception:
+            pass
+
+        return {
+            "current_branch": resolved.branch,
+            "head": resolved.commit_hash,
+            "branches": clean_branches[:20],
+            "tags": tags[:25],
+            "recent_commits": commits,
+        }
+
+    def diff_git_refs(
+        self, resolved: ResolvedRepo, base_ref: str, head_ref: str = "HEAD"
+    ) -> dict[str, str]:
+        """Return `{rel_path: status}` ('added'|'modified'|'removed') between two validated git refs."""
+        git_dir = resolved.root_path / ".git"
+        if not git_dir.is_dir() or git_dir.is_symlink():
+            raise ValueError("Repository does not have git history for diffing")
+
+        b_clean = validate_git_ref(base_ref, allow_empty=False)
+        h_clean = validate_git_ref(head_ref or "HEAD", allow_empty=False)
+
+        proc = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(resolved.root_path),
+                "diff",
+                "--name-status",
+                b_clean,
+                h_clean,
+                "--",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=8,
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise ValueError(
+                f"Git diff failed for {b_clean}..{h_clean} (shallow clone may contain only latest commit)"
+            )
+
+        changes: dict[str, str] = {}
+        sub_prefix = f"{resolved.subpath}/" if resolved.subpath else ""
+        for ln in proc.stdout.splitlines():
+            parts = ln.strip().split("\t")
+            if len(parts) < 2:
+                continue
+            code = parts[0][0].upper()
+            fpath = parts[-1].strip()
+            if sub_prefix:
+                if not fpath.startswith(sub_prefix):
+                    continue
+                fpath = fpath[len(sub_prefix) :]
+            if code == "A":
+                changes[fpath] = "added"
+            elif code == "D":
+                changes[fpath] = "removed"
+            else:
+                changes[fpath] = "modified"
+        return changes
 
     def read_safe_file(
         self, resolved: ResolvedRepo, rel_path: str, max_bytes: int = 180_000
     ) -> dict[str, Any]:
-        """Read a file or directory listing inside a resolved repo with strict containment & OPSEC shield."""
-        clean_rel = (rel_path or "").replace("\\", "/").strip("/")
-        if "\x00" in clean_rel or clean_rel == ".." or clean_rel.startswith("../") or "/../" in f"/{clean_rel}/":
+        clean_rel = reject_control_chars(rel_path or "", "path", max_len=400).replace("\\", "/").strip("/")
+        if clean_rel == ".." or clean_rel.startswith("../") or "/../" in f"/{clean_rel}/":
             raise PermissionError("Path traversal blocked")
 
-        base_real = Path(os.path.realpath(str(resolved.root_path)))
+        base_real = Path(os.path.realpath(str(resolved.scan_path)))
         candidate = (base_real / clean_rel) if clean_rel else base_real
         if candidate.is_symlink():
             raise PermissionError("Symlink inspection blocked")
@@ -551,22 +812,13 @@ class RepoIngestor:
         }
 
     def _validate_owner_repo(self, owner: str, repo: str) -> None:
-        if (
-            owner.startswith("-")
-            or owner.startswith(".")
-            or not OWNER_RE.match(owner)
-        ):
+        if owner.startswith(("-", ".")) or not OWNER_RE.match(owner):
             raise ValueError(f"Invalid repository owner: {owner!r}")
-        if (
-            repo.startswith("-")
-            or repo.startswith(".")
-            or repo in {".", ".."}
-            or not REPO_RE.match(repo)
-        ):
+        if repo.startswith(("-", ".")) or repo in {".", ".."} or not REPO_RE.match(repo):
             raise ValueError(f"Invalid repository name: {repo!r}")
 
     def _resolve_local_by_name(self, name: str) -> ResolvedRepo:
-        if name.startswith("-") or name.startswith(".") or not LOCAL_NAME_RE.match(name):
+        if name.startswith(("-", ".")) or not LOCAL_NAME_RE.match(name):
             raise ValueError(f"Invalid local project name: {name!r}")
         for root in self.allowed_roots:
             if not root.is_dir():
@@ -580,21 +832,15 @@ class RepoIngestor:
                         raise PermissionError("Local project escapes allowed workspace root")
                     r_owner, r_repo = self._read_git_origin_slug(real_child)
                     branch, commit = self._read_git_head(real_child)
-                    disp = (
-                        f"{r_owner}/{r_repo}"
-                        if r_owner and r_repo
-                        else f"local/{child.name}"
-                    )
-                    gh_url = (
-                        f"https://github.com/{r_owner}/{r_repo}"
-                        if r_owner and r_repo
-                        else ""
-                    )
+                    disp = f"{r_owner}/{r_repo}" if r_owner and r_repo else f"local/{child.name}"
+                    gh_url = f"https://github.com/{r_owner}/{r_repo}" if r_owner and r_repo else ""
                     return ResolvedRepo(
                         source="local",
                         display_name=disp,
                         slug=f"local__{child.name}",
                         root_path=real_child,
+                        scan_path=real_child,
+                        subpath="",
                         owner=r_owner or "local",
                         repo=r_repo or child.name,
                         branch=branch or "HEAD",
@@ -623,6 +869,8 @@ class RepoIngestor:
                             display_name=f"{r_owner}/{r_repo}",
                             slug=f"local__{child.name}",
                             root_path=real_child,
+                            scan_path=real_child,
+                            subpath="",
                             owner=r_owner,
                             repo=r_repo,
                             branch=branch or "main",
@@ -638,6 +886,8 @@ class RepoIngestor:
                         display_name=f"{owner}/{child.name}",
                         slug=f"local__{child.name}",
                         root_path=real_child,
+                        scan_path=real_child,
+                        subpath="",
                         owner=owner,
                         repo=child.name,
                         branch=branch or "main",
@@ -646,43 +896,50 @@ class RepoIngestor:
                     )
         raise FileNotFoundError(f"No matching local workspace for {owner}/{repo}")
 
-    def _clone_or_refresh_github(
+    def _clone_or_refresh_git(
         self,
+        git_host: str,
         owner: str,
         repo: str,
         branch: str,
-        github_token: str,
+        auth_token: str,
         force_refresh: bool,
     ) -> ResolvedRepo:
-        slug = f"github__{owner.lower()}__{repo.lower()}" + (
+        host_slug = re.sub(r"[^a-z0-9]+", "_", git_host.lower())
+        slug = f"git__{host_slug}__{owner.lower()}__{repo.lower()}" + (
             f"__{branch.replace('/', '_')}" if branch else ""
         )
         dest = Path(os.path.realpath(str(self.repos_cache_dir))) / slug
         if self.repos_cache_dir not in dest.parents:
             raise PermissionError("Invalid repository cache destination")
 
-        # Reuse fresh clone within 10 minutes unless force_refresh=True
+        src_type = "github" if git_host == "github.com" else "git"
+        repo_web_url = f"https://{git_host}/{owner}/{repo}"
+
         if dest.exists() and (dest / ".git").exists() and not force_refresh:
             age_sec = time.time() - dest.stat().st_mtime
             if age_sec < 600:
                 cur_branch, commit = self._read_git_head(dest)
                 return ResolvedRepo(
-                    source="github",
-                    display_name=f"{owner}/{repo}",
+                    source=src_type,
+                    display_name=f"{owner}/{repo}" if git_host == "github.com" else f"{git_host}/{owner}/{repo}",
                     slug=slug,
                     root_path=dest,
+                    scan_path=dest,
+                    subpath="",
                     owner=owner,
                     repo=repo,
                     branch=branch or cur_branch or "main",
-                    github_url=f"https://github.com/{owner}/{repo}",
+                    github_url=repo_web_url,
                     commit_hash=commit,
+                    git_host=git_host,
                 )
 
         tmp_dest = dest.with_name(f".tmp_{slug}_{os.getpid()}")
         if tmp_dest.exists():
             shutil.rmtree(tmp_dest, ignore_errors=True)
 
-        url = f"https://github.com/{owner}/{repo}.git"
+        url = f"https://{git_host}/{owner}/{repo}.git"
         cmd = [
             "git",
             "-c",
@@ -690,16 +947,19 @@ class RepoIngestor:
             "-c",
             "protocol.https.allow=always",
             "-c",
+            "http.followRedirects=false",
+            "-c",
             "core.symlinks=false",
+            "-c",
+            "core.hooksPath=/dev/null",
             "-c",
             "submodule.recurse=false",
             "-c",
             "credential.helper=",
             "clone",
             "--depth",
-            "1",
+            "20",
             "--single-branch",
-            "--no-tags",
         ]
         if branch:
             cmd.extend(["--branch", branch])
@@ -713,12 +973,11 @@ class RepoIngestor:
             "GIT_LFS_SKIP_SMUDGE": "1",
             "LC_ALL": "C.UTF-8",
         }
-        if github_token:
-            basic = base64.b64encode(
-                f"x-access-token:{github_token}".encode("utf-8")
-            ).decode("ascii")
+        if auth_token:
+            user_prefix = "oauth2" if "gitlab" in git_host else "x-access-token"
+            basic = base64.b64encode(f"{user_prefix}:{auth_token}".encode("utf-8")).decode("ascii")
             env["GIT_CONFIG_COUNT"] = "1"
-            env["GIT_CONFIG_KEY_0"] = "http.https://github.com/.extraheader"
+            env["GIT_CONFIG_KEY_0"] = f"http.https://{git_host}/.extraheader"
             env["GIT_CONFIG_VALUE_0"] = f"AUTHORIZATION: basic {basic}"
 
         try:
@@ -732,9 +991,7 @@ class RepoIngestor:
             )
             if proc.returncode != 0:
                 stderr_clean = scrub_inline_secrets(proc.stderr or proc.stdout or "").strip()
-                raise RuntimeError(
-                    f"GitHub fetch failed for {owner}/{repo}: {stderr_clean[:260]}"
-                )
+                raise RuntimeError(f"Git fetch failed for {git_host}/{owner}/{repo}: {stderr_clean[:240]}")
             if dest.exists():
                 shutil.rmtree(dest, ignore_errors=True)
             os.replace(str(tmp_dest), str(dest))
@@ -745,15 +1002,18 @@ class RepoIngestor:
 
         cur_branch, commit = self._read_git_head(dest)
         return ResolvedRepo(
-            source="github",
-            display_name=f"{owner}/{repo}",
+            source=src_type,
+            display_name=f"{owner}/{repo}" if git_host == "github.com" else f"{git_host}/{owner}/{repo}",
             slug=slug,
             root_path=dest,
+            scan_path=dest,
+            subpath="",
             owner=owner,
             repo=repo,
             branch=branch or cur_branch or "main",
-            github_url=f"https://github.com/{owner}/{repo}",
+            github_url=repo_web_url,
             commit_hash=commit,
+            git_host=git_host,
         )
 
     def _is_within_allowed_roots(self, candidate: Path) -> bool:

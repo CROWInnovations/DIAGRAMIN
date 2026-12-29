@@ -24,6 +24,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .deep_inspector import (
+    build_extra_diagrams,
+    compute_code_health,
+    extract_sbom_and_license,
+    scan_security_surface,
+)
 from .ingestor import BINARY_EXTENSIONS, IGNORED_DIRS, is_secret_path
 
 LANG_BY_EXT = {
@@ -769,6 +775,27 @@ class RepoArchitectureAnalyzer:
             redacted_count=redacted_count,
         )
 
+        code_health = compute_code_health(
+            files=files,
+            file_edges=file_edges,
+            file_to_node=file_to_node,
+            nodes=nodes,
+        )
+        security_surface = scan_security_surface(
+            repo_root=root_real,
+            files=files,
+            file_to_node=file_to_node,
+            nodes=nodes,
+        )
+        sbom = extract_sbom_and_license(root_real)
+        extra_diagrams = build_extra_diagrams(
+            repo_root=root_real,
+            files=files,
+            scene=scene,
+            node_map=node_map,
+        )
+        guided_tour = self._build_default_tour(scene=scene, node_map=node_map)
+
         return {
             "stats": {
                 "total_files": len(files),
@@ -782,6 +809,11 @@ class RepoArchitectureAnalyzer:
             "summary": summary,
             "scene": scene,
             "mermaid": mermaid_code,
+            "extra_diagrams": extra_diagrams,
+            "code_health": code_health,
+            "security_surface": security_surface,
+            "sbom": sbom,
+            "guided_tour": guided_tour,
             "direction": direction,
             "node_map": node_map,
             "edges": curated_edges,
@@ -797,6 +829,32 @@ class RepoArchitectureAnalyzer:
             ],
             "tree": tree_entries[:900],
         }
+
+    def _build_default_tour(
+        self, scene: dict[str, Any], node_map: dict[str, dict[str, Any]]
+    ) -> list[dict[str, str]]:
+        steps: list[dict[str, str]] = []
+        for grp in scene.get("groups", []):
+            g_title = grp.get("title", "DOMAIN")
+            for card in grp.get("cards", [])[:2]:
+                cid = card["id"]
+                info = node_map.get(cid, {})
+                outs = ", ".join(o["title"] for o in info.get("outgoing", [])[:3])
+                caption = (
+                    f"Part of {g_title} ({card.get('path', '')}). "
+                    + (f"Connects directly to {outs}." if outs else "Handles core domain responsibilities.")
+                )
+                steps.append(
+                    {
+                        "node_id": cid,
+                        "title": f"{g_title} · {card.get('title', cid)}",
+                        "path": card.get("path", ""),
+                        "caption": caption,
+                    }
+                )
+                if len(steps) >= 7:
+                    return steps
+        return steps
 
     def _infer_verb_and_style(self, src: RepoFileInfo, dst: RepoFileInfo) -> tuple[str, bool]:
         sf = Path(src.rel_path).name.lower()

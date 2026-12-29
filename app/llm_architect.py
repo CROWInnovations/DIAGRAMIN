@@ -584,11 +584,32 @@ class LocalLlmArchitect:
             "edges": final_edges,
         }
 
+        tour_steps: list[dict[str, str]] = []
+        for grp in final_groups:
+            for card in grp.get("cards", [])[:2]:
+                cid = card["id"]
+                info = new_node_map.get(cid, {})
+                outs = ", ".join(o["title"] for o in info.get("outgoing", [])[:3])
+                tour_steps.append(
+                    {
+                        "node_id": cid,
+                        "title": f"{grp['title']} · {card['title']}",
+                        "path": card.get("path", ""),
+                        "caption": f"In {grp['title']} ({card.get('path', '')}). "
+                        + (f"Flows into {outs}." if outs else "Executes domain logic."),
+                    }
+                )
+                if len(tour_steps) >= 7:
+                    break
+            if len(tour_steps) >= 7:
+                break
+
         return {
             **base_analysis,
             "stats": stats,
             "summary": summary,
             "scene": updated_scene,
+            "guided_tour": tour_steps or base_analysis.get("guided_tour", []),
             "mermaid": "\n".join(m_lines),
             "direction": direction,
             "node_map": new_node_map,
@@ -654,4 +675,102 @@ class LocalLlmArchitect:
                 "note": status_note,
                 "custom_prompt": custom_prompt.strip(),
             }
+        }
+
+    async def answer_repo_question(
+        self,
+        question: str,
+        repo_name: str,
+        node_map: dict[str, dict[str, Any]],
+        snippets: list[dict[str, str]],
+        timeout_sec: float = 28.0,
+    ) -> dict[str, Any]:
+        """Answer a codebase question grounded strictly in OPSEC-filtered component snippets."""
+        clean_q = (question or "").strip()[:500]
+        if not clean_q:
+            raise ValueError("Question cannot be empty")
+
+        q_words = [
+            w.lower()
+            for w in re.findall(r"[A-Za-z0-9_]{3,}", clean_q)
+            if w.lower() not in {"how", "where", "what", "does", "the", "this", "work", "are", "for", "and"}
+        ]
+        scored_ids: list[tuple[int, str]] = []
+        for nid, info in node_map.items():
+            hay = f"{info.get('title', '')} {info.get('path', '')} {info.get('layer_title', '')}".lower()
+            hits = sum(2 for w in q_words if w in hay)
+            scored_ids.append((hits, nid))
+        scored_ids.sort(key=lambda x: (-x[0], x[1]))
+        fallback_ids = [nid for sc, nid in scored_ids if sc > 0][:4] or list(node_map.keys())[:3]
+
+        endpoint, model_id, online = await self._resolve_endpoint()
+        if online and await self._wait_for_gpu_lease(max_wait_sec=5.0):
+            sys_msg = (
+                "You are DIAGRAMIN's Local Codebase Q&A Assistant running 100% offline. "
+                "Answer the user's question concisely in 2-4 plain-English sentences using ONLY the provided "
+                "verified components and code snippets. Never invent filenames or node IDs. "
+                "Return ONLY valid JSON: {\"answer\": \"...\", \"highlight_nodes\": [\"ND_01\"]}"
+            )
+            comp_list = [
+                {"id": nid, "title": v.get("title"), "path": v.get("path"), "layer": v.get("layer_title")}
+                for nid, v in node_map.items()
+            ]
+            usr_msg = (
+                f"Repository: {repo_name}\nQuestion: {clean_q}\n\n"
+                f"Components:\n{json.dumps(comp_list)}\n\n"
+                f"Code Excerpts:\n{json.dumps(snippets[:6])}"
+            )
+            try:
+                async with httpx.AsyncClient(timeout=timeout_sec, follow_redirects=False) as client:
+                    resp = await client.post(
+                        f"{endpoint}/v1/chat/completions",
+                        json={
+                            "model": model_id,
+                            "messages": [
+                                {"role": "system", "content": sys_msg},
+                                {"role": "user", "content": usr_msg},
+                            ],
+                            "temperature": 0.15,
+                            "max_tokens": 550,
+                            "response_format": {"type": "json_object"},
+                            "chat_template_kwargs": {"enable_thinking": False},
+                            "reasoning_budget": 0,
+                        },
+                    )
+                    resp.raise_for_status()
+                    raw = resp.json()["choices"][0]["message"].get("content", "") or ""
+                    cleaned = THINK_TAG_RE.sub("", raw).strip()
+                    m = JSON_BLOCK_RE.search(cleaned)
+                    if m:
+                        parsed = json.loads(m.group(0))
+                        ans = str(parsed.get("answer") or "").strip()
+                        h_nodes = [
+                            nid
+                            for nid in (parsed.get("highlight_nodes") or [])
+                            if isinstance(nid, str) and nid in node_map
+                        ] or fallback_ids
+                        if ans:
+                            return {
+                                "answer": ans,
+                                "highlight_nodes": h_nodes[:5],
+                                "citations": [
+                                    {"id": nid, "title": node_map[nid]["title"], "path": node_map[nid]["path"]}
+                                    for nid in h_nodes[:5]
+                                ],
+                                "used_llm": True,
+                            }
+            except Exception:
+                pass
+
+        cited = [
+            {"id": nid, "title": node_map[nid]["title"], "path": node_map[nid]["path"]}
+            for nid in fallback_ids
+            if nid in node_map
+        ]
+        summary_list = ", ".join(f"{c['title']} ({c['path']})" for c in cited)
+        return {
+            "answer": f"Matched key components in {repo_name}: {summary_list}. Click any highlighted card to inspect its implementation.",
+            "highlight_nodes": [c["id"] for c in cited],
+            "citations": cited,
+            "used_llm": False,
         }

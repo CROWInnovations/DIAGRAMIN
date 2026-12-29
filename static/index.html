@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DIAGRAMIN — Private Local GitDiagram Studio</title>
+  <title>DIAGRAMIN v2.0 — Private Local 3D GitDiagram Studio</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <!-- Top GitDiagram 3D Pastel Header -->
   <header class="gd-header">
     <div class="gd-title-group">
-      <button class="pill-3d" id="btnHomeLauncher" title="Open any GitHub URL or repository" style="height:34px;padding:0 11px;font-size:12.5px;">
+      <button class="pill-3d" id="btnHomeLauncher" title="Open any Git repository, monorepo subpath, or offline archive" style="height:34px;padding:0 11px;font-size:12.5px;">
         <span>⌕ Any Repo</span>
       </button>
 
       <div class="gd-menu-anchor">
-        <button class="gd-repo-trigger" id="btnRepoSwitcher" title="Switch local or private GitHub repository">
+        <button class="gd-repo-trigger" id="btnRepoSwitcher" title="Switch repository">
           <span class="gd-owner" id="lblOwner">DIAGRAMIN</span>
           <span class="gd-slash">/</span>
           <span class="gd-repo" id="lblRepo">Select Repository</span>
@@ -25,39 +25,107 @@
         <!-- Repository Switcher Popover -->
         <div class="gd-popover left-aligned hidden" id="popRepoSwitcher">
           <div style="font-size:11.5px;font-weight:700;color:#665B80;margin:2px 4px 6px 4px;">
-            PASTE ANY GITHUB URL OR OWNER/REPO
+            PASTE ANY GIT URL OR OWNER/REPO
           </div>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:6px;margin-bottom:6px;">
             <input
               id="inputRepoTarget"
               class="pastel-input"
               type="text"
-              value=""
+              maxlength="320"
+              autocomplete="off"
+              spellcheck="false"
               placeholder="https://github.com/owner/repo or owner/repo"
               aria-label="Repository target"
             />
             <button class="pill-3d pill-3d-purple" id="btnGoRepo" style="height:35px;padding:0 13px;">Map</button>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 4px 4px 4px;">
-            <span style="font-size:11px;font-weight:700;color:#786D92;">YOUR GITHUB &amp; LOCAL REPOS</span>
-            <select id="selectSourceMode" style="border:1px solid #D0C3E8;border-radius:6px;font-size:11px;padding:2px 6px;background:#FFF;color:#2C2540;">
-              <option value="auto">Auto (Local + GitHub)</option>
-              <option value="github">GitHub Clone Only</option>
-              <option value="local">Local Disk Only</option>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input
+              id="inputSubpath"
+              class="pastel-input"
+              type="text"
+              maxlength="240"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Optional monorepo folder (e.g. packages/api)"
+              style="height:30px;font-size:11.5px;"
+              aria-label="Monorepo subpath"
+            />
+            <select id="selectSourceMode" style="border:1px solid #D0C3E8;border-radius:7px;font-size:11px;height:30px;padding:0 6px;background:#FFF;color:#2C2540;">
+              <option value="auto">Auto</option>
+              <option value="github">Git Clone</option>
+              <option value="local">Local Disk</option>
             </select>
           </div>
           <div class="local-repo-list" id="localRepoList"></div>
         </div>
       </div>
 
-      <span class="gd-local-badge" id="badgePrivacyStatus" title="100% On-Premise Execution — Local LLM + PQC Vault">
-        100% LOCAL · PRIVATE AI
+      <!-- 3-Level Drill-Down Breadcrumb -->
+      <div class="gd-breadcrumb hidden" id="drillBreadcrumb">
+        <button class="zoom-btn" id="btnDrillReset" style="height:22px;padding:0 7px;font-size:11.5px;">← System</button>
+        <span id="lblDrillPath">src/core.py</span>
+      </div>
+
+      <span class="gd-local-badge" id="badgePrivacyStatus" title="100% On-Premise Execution — Local AI + CNSA 2.0 ML-KEM-1024 PQC Vault">
+        100% LOCAL · PQC v2
       </span>
     </div>
 
     <!-- Top-Right 3D Raised Pill Toolbar -->
     <div class="gd-actions">
-      <!-- 1. Info ▾ -->
+      <!-- 1. Views ▾ (Multiple Diagram Types + Saved Custom Layout Views) -->
+      <div class="gd-menu-anchor">
+        <button class="pill-3d" id="btnViewsMenu">
+          <span>Views</span>
+          <span style="font-size:11px;color:var(--ink-muted);">▾</span>
+        </button>
+        <div class="gd-popover hidden" id="popViews" style="width:270px;">
+          <div style="font-size:10.5px;font-weight:800;color:#73688E;padding:4px 8px;">DIAGRAM PERSPECTIVES</div>
+          <button class="menu-item" data-view-mode="3d"><span>3D Pastel System Map</span><span class="menu-sub">Default</span></button>
+          <button class="menu-item" data-view-mode="sequence"><span>Execution Sequence</span><span class="menu-sub">UML</span></button>
+          <button class="menu-item" data-view-mode="er"><span>Database &amp; Models</span><span class="menu-sub">ER</span></button>
+          <button class="menu-item" data-view-mode="deploy"><span>Deployment &amp; Build</span><span class="menu-sub">Infra</span></button>
+          <div class="menu-divider"></div>
+          <button class="menu-item" id="actToggleArrange">
+            <span id="lblArrangeToggle">Pin Cards &amp; Sticky Notes</span>
+            <span class="menu-sub">Drag</span>
+          </button>
+          <div style="display:flex;gap:5px;padding:4px 6px;">
+            <input id="inputViewName" class="pastel-input" type="text" maxlength="64" autocomplete="off" placeholder="Save view name..." style="height:29px;font-size:11.5px;" />
+            <button class="pill-3d" id="btnSaveView" style="height:29px;padding:0 10px;font-size:11.5px;">Save</button>
+          </div>
+          <div id="savedViewsList" style="max-height:110px;overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <!-- 2. Lenses ▾ (Security, Code Health, Blast Radius, Flow Trace, Git Diff, SBOM) -->
+      <div class="gd-menu-anchor">
+        <button class="pill-3d" id="btnLensesMenu">
+          <span>Lenses</span>
+          <span style="font-size:11px;color:var(--ink-muted);">▾</span>
+        </button>
+        <div class="gd-popover hidden" id="popLenses" style="width:285px;">
+          <div style="font-size:10.5px;font-weight:800;color:#73688E;padding:4px 8px;">ARCHITECTURE OVERLAYS</div>
+          <button class="menu-item" data-lens="none"><span>Clean Default View</span><span class="menu-sub">Clear</span></button>
+          <button class="menu-item" data-lens="security"><span>Attack-Surface &amp; Crypto</span><span class="menu-sub">Security</span></button>
+          <button class="menu-item" data-lens="health"><span>Circular Deps &amp; Hotspots</span><span class="menu-sub">Health</span></button>
+          <button class="menu-item" data-lens="blast"><span>Blast-Radius Simulator</span><span class="menu-sub">Click Card</span></button>
+          <button class="menu-item" data-lens="trace"><span>End-to-End Flow Tracer</span><span class="menu-sub">Click Card</span></button>
+          <button class="menu-item" id="actOpenSbomModal"><span>SBOM &amp; License Ledger</span><span class="menu-sub">Packages ↗</span></button>
+          <div class="menu-divider"></div>
+          <div style="font-size:10.5px;font-weight:800;color:#73688E;padding:4px 8px;">GIT DIFF &amp; TIME-TRAVEL</div>
+          <div style="display:flex;flex-direction:column;gap:5px;padding:4px 6px;">
+            <select id="selGitBaseRef" class="pastel-input" style="height:29px;font-size:11.5px;">
+              <option value="HEAD~1">Compare: HEAD~1 → HEAD</option>
+            </select>
+            <button class="pill-3d" id="btnRunGitDiff" style="height:29px;font-size:11.5px;">Highlight Changed Cards</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Info & Q&A ▾ -->
       <div class="gd-menu-anchor">
         <button class="pill-3d" id="btnInfoMenu">
           <span>Info</span>
@@ -69,95 +137,82 @@
             <span style="font-size:11px;font-weight:700;color:#6D28D9;" id="infoStatsBadge">0 files · 0 LOC</span>
           </div>
           <div class="llm-gen-pill" id="infoLlmBadge">✦ Generated by Local AI (127.0.0.1)</div>
-          <p id="infoSummaryText" style="margin:0 0 8px 0;font-size:12.3px;line-height:1.48;color:#463E5C;"></p>
+          <p id="infoSummaryText" style="margin:0 0 8px 0;font-size:12.2px;line-height:1.46;color:#463E5C;"></p>
           <div class="lang-chip-row" id="infoLangChips"></div>
 
           <div class="menu-divider"></div>
-          <div style="font-size:11px;font-weight:700;color:#73688E;margin:6px 0;">PRIVATE GITHUB VAULT (ML-KEM-768 + AES-256-GCM)</div>
+          <div style="font-size:11px;font-weight:700;color:#73688E;margin:6px 0;">ASK THIS CODEBASE (GROUNDED LOCAL AI)</div>
+          <div style="display:flex;gap:6px;">
+            <input id="inputRepoQuestion" class="pastel-input" type="text" maxlength="500" autocomplete="off" placeholder="e.g. Where are secrets or tokens validated?" style="height:31px;font-size:11.5px;font-family:var(--font-sans);" />
+            <button class="pill-3d pill-3d-purple" id="btnAskRepo" style="height:31px;padding:0 11px;font-size:11.5px;">Ask</button>
+          </div>
+          <div class="qa-answer-box hidden" id="boxRepoAnswer"></div>
+
+          <div class="menu-divider"></div>
+          <div style="font-size:11px;font-weight:700;color:#73688E;margin:6px 0;">PQC VAULT (ML-KEM-1024 + AES-256-GCM)</div>
           <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-bottom:6px;cursor:pointer;">
             <input type="checkbox" id="chkUseGhCli" checked />
             <span>Use local `gh` login (<span id="lblGhUser">authenticated</span>)</span>
           </label>
           <div style="display:flex;gap:6px;margin-bottom:4px;">
-            <input id="inputGithubPat" class="pastel-input" type="password" placeholder="Optional fine-grained read-only PAT..." style="height:31px;font-size:11.5px;" />
+            <input id="inputGithubPat" class="pastel-input" type="password" maxlength="300" autocomplete="off" placeholder="Optional fine-grained read-only PAT..." style="height:31px;font-size:11.5px;" />
             <button class="pill-3d" id="btnSavePat" style="height:31px;padding:0 10px;font-size:11.5px;">Seal</button>
           </div>
-          <div id="lblPatStatus" style="font-size:11px;color:#73688E;margin-bottom:8px;"></div>
+          <div id="lblPatStatus" style="font-size:11px;color:#73688E;margin-bottom:6px;"></div>
 
-          <div class="menu-divider"></div>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
             <span style="font-size:11.5px;font-weight:700;color:#5D5377;">Canvas Backdrop</span>
             <div style="display:flex;gap:6px;">
-              <button class="pill-3d" id="btnThemeLavender" style="height:28px;padding:0 10px;font-size:11.5px;">Pastel 3D</button>
-              <button class="pill-3d" id="btnThemeMidnight" style="height:28px;padding:0 10px;font-size:11.5px;">Midnight 3D</button>
+              <button class="pill-3d" id="btnThemeLavender" style="height:27px;padding:0 10px;font-size:11.5px;">Pastel 3D</button>
+              <button class="pill-3d" id="btnThemeMidnight" style="height:27px;padding:0 10px;font-size:11.5px;">Midnight 3D</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 2. ↓ Export ▾ -->
+      <!-- 4. ↓ Export ▾ -->
       <div class="gd-menu-anchor">
         <button class="pill-3d" id="btnExportMenu">
           <span>↓ Export</span>
           <span style="font-size:11px;color:var(--ink-muted);">▾</span>
         </button>
-        <div class="gd-popover hidden" id="popExport">
-          <button class="menu-item" id="actExportPng">
-            <span>Download 3D PNG</span>
-            <span class="menu-sub">2x Retina</span>
-          </button>
-          <button class="menu-item" id="actExportSvg">
-            <span>Download Vector SVG</span>
-            <span class="menu-sub">.svg</span>
-          </button>
-          <button class="menu-item" id="actDownloadMmd">
-            <span>Download Mermaid File</span>
-            <span class="menu-sub">.mmd</span>
-          </button>
-          <button class="menu-item" id="actCopyMermaid">
-            <span>Copy Mermaid Code</span>
-            <span class="menu-sub">Clipboard</span>
-          </button>
+        <div class="gd-popover hidden" id="popExport" style="width:265px;">
+          <button class="menu-item" id="actExportPng"><span>Download 3D PNG</span><span class="menu-sub">2x Retina</span></button>
+          <button class="menu-item" id="actExportSvg"><span>Download Vector SVG</span><span class="menu-sub">.svg</span></button>
+          <button class="menu-item" id="actExportHtml"><span>Interactive Offline HTML</span><span class="menu-sub">1-File</span></button>
+          <button class="menu-item" id="actExportOnboarding"><span>Full Onboarding Docs Pack</span><span class="menu-sub">.zip</span></button>
           <div class="menu-divider"></div>
-          <button class="menu-item" id="actOpenMarkdown">
-            <span>Architecture Markdown</span>
-            <span class="menu-sub">.md ↗</span>
-          </button>
+          <button class="menu-item" id="actExportDrawio"><span>Draw.io Editable Diagram</span><span class="menu-sub">.drawio</span></button>
+          <button class="menu-item" id="actExportExcalidraw"><span>Excalidraw Whiteboard</span><span class="menu-sub">.excalidraw</span></button>
+          <button class="menu-item" id="actDownloadMmd"><span>Download Mermaid File</span><span class="menu-sub">.mmd</span></button>
+          <button class="menu-item" id="actOpenMarkdown"><span>Architecture Markdown</span><span class="menu-sub">.md ↗</span></button>
+          <div class="menu-divider"></div>
+          <button class="menu-item" id="actExportAttestation"><span>PQC Signed Attestation</span><span class="menu-sub">ML-DSA-87</span></button>
         </div>
       </div>
 
-      <!-- 3. ✎ Edit in Mermaid ↗ (100% Local Split-Pane Mermaid Live Studio!) -->
-      <button class="pill-3d" id="btnEditMermaid" title="Open 100% Local Split-Pane Mermaid Live Studio with Local AI">
+      <!-- 5. ✎ Edit in Mermaid ↗ -->
+      <button class="pill-3d" id="btnEditMermaid" title="Open 100% Local Split-Pane Mermaid Live Studio">
         <span>✎ Edit in Mermaid</span>
         <span style="font-size:11px;color:var(--ink-muted);">↗</span>
       </button>
 
-      <!-- 4. Signature 3D Vivid Purple Pill: Local AI Focus -->
-      <button class="pill-3d pill-3d-purple" id="btnToggleFocus" title="Ask Local AI to focus or customize the 3D diagram">
+      <!-- 6. Signature 3D Vivid Purple Pill: Guided Tour & Focus AI -->
+      <button class="pill-3d pill-3d-purple" id="btnStartTour" title="Start Interactive Guided Camera Tour">
         <span class="play-dot">▶</span>
-        <span>Focus AI</span>
+        <span>Tour</span>
       </button>
 
-      <!-- 5. ↻ Regenerate ▾ -->
+      <!-- 7. ↻ Regenerate ▾ -->
       <div class="gd-menu-anchor">
         <button class="pill-3d" id="btnRegenMenu">
           <span>↻ Regenerate</span>
           <span style="font-size:11px;color:var(--ink-muted);">▾</span>
         </button>
         <div class="gd-popover hidden" id="popRegen">
-          <button class="menu-item" id="actRegenAi">
-            <span>Regenerate with Local AI</span>
-            <span class="menu-sub">Default · AI</span>
-          </button>
-          <button class="menu-item" id="actRegenFast">
-            <span>Instant AST Scan</span>
-            <span class="menu-sub">0 GPU · &lt;300ms</span>
-          </button>
-          <div class="menu-divider"></div>
-          <button class="menu-item" id="actToggleRenderer">
-            <span id="lblRendererToggle">Switch to Raw Mermaid View</span>
-            <span class="menu-sub">View</span>
-          </button>
+          <button class="menu-item" id="actToggleFocusBar"><span>✦ Custom Focus AI Prompt</span><span class="menu-sub">Filter</span></button>
+          <button class="menu-item" id="actRegenAi"><span>Regenerate with Local AI</span><span class="menu-sub">Default</span></button>
+          <button class="menu-item" id="actRegenFast"><span>Instant AST Scan</span><span class="menu-sub">0 GPU</span></button>
         </div>
       </div>
     </div>
@@ -165,18 +220,18 @@
 
   <!-- Full-Bleed Rounded 3D Pastel Architecture Stage -->
   <main class="gd-stage-outer" id="stageOuter">
-    <!-- GitDiagram Home Omnibar Launcher (active on `/` or when clicking `⌕ Any Repo`) -->
+    <!-- GitDiagram Home Omnibar Launcher -->
     <div class="gd-home-overlay" id="homeOverlay">
       <div class="gd-home-card">
         <div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
             <h1 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-0.02em;">
-              DIAGRAMIN <span style="font-weight:500;color:#7B6F92;font-size:17px;">· Private Local GitDiagram</span>
+              DIAGRAMIN <span style="font-weight:500;color:#7B6F92;font-size:17px;">v2.0 · Private Local 3D GitDiagram</span>
             </h1>
             <button class="pill-3d hidden" id="btnCloseHomeOverlay" style="height:30px;padding:0 11px;font-size:12px;">Back to Diagram ✕</button>
           </div>
           <p style="margin:6px 0 0 0;font-size:13.5px;color:#52496B;">
-            Paste <strong>any</strong> public or private GitHub repository URL (`https://github.com/owner/repo` or `owner/repo`)—or swap `github.com` with your local DIAGRAMIN host in your browser bar. Everything is cloned, mapped, and diagrammed 100% locally on your machine.
+            Paste <strong>any</strong> GitHub, GitLab, Bitbucket, or Codeberg URL (`https://github.com/owner/repo`), scope a monorepo subfolder, or upload an offline `.zip`/`.tar.gz` archive—mapped 100% locally on your machine.
           </p>
         </div>
 
@@ -186,12 +241,34 @@
             id="inputHomeOmnibar"
             class="gd-omnibar-input"
             type="text"
+            maxlength="320"
+            autocomplete="off"
+            spellcheck="false"
             placeholder="https://github.com/owner/repo   or   owner/repo"
-            aria-label="Paste any GitHub repository URL or owner/repo"
+            aria-label="Paste any Git repository URL or owner/repo"
+          />
+          <input
+            id="inputHomeSubpath"
+            class="pastel-input"
+            type="text"
+            maxlength="240"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Subfolder (optional)"
+            style="width:165px;height:36px;font-size:12px;"
+            aria-label="Optional monorepo subfolder"
           />
           <button class="pill-3d pill-3d-purple" id="btnHomeGenerate" style="height:38px;padding:0 18px;font-size:13.5px;">
             ✦ Diagram Repo
           </button>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px;">
+          <span style="font-size:11.5px;color:#665B82;">Air-gapped project? Upload a `.zip` or `.tar.gz` archive (max 16 MiB, sandbox-verified):</span>
+          <label class="pill-3d" style="height:30px;padding:0 12px;font-size:12px;cursor:pointer;">
+            <span>↑ Upload Archive</span>
+            <input id="inputArchiveFile" type="file" accept=".zip,.tar.gz,.tgz,.tar" style="display:none;" />
+          </label>
         </div>
 
         <div id="homeGithubSection">
@@ -220,13 +297,15 @@
       </div>
     </div>
 
-    <!-- Floating Custom Focus Bar (Local AI) -->
+    <!-- Floating Custom Focus Bar -->
     <div class="gd-focus-bar hidden" id="focusBar">
       <span style="font-size:13px;">✦</span>
       <input
         id="inputCustomPrompt"
         class="gd-focus-input"
         type="text"
+        maxlength="500"
+        autocomplete="off"
         placeholder="Ask Local AI to focus diagram (e.g. 'Focus on API routes and data layer')..."
         aria-label="Custom focus prompt"
       />
@@ -234,19 +313,40 @@
       <button class="pill-3d" id="btnResetFocus" style="height:30px;padding:0 10px;font-size:12px;">Reset</button>
     </div>
 
-    <!-- Floating Top-Right 3D Zoom Controls (`[ - 94% + ]  [ Fit 100% ]  [ ⤢ ]`) -->
+    <!-- Active Lens Status Pill (bottom-left) -->
+    <div class="gd-lens-banner hidden" id="lensBanner">
+      <span id="lblLensBanner">Security Lens Active</span>
+      <button class="zoom-btn" id="btnClearLens" style="height:22px;padding:0 7px;font-size:11px;">Clear ✕</button>
+    </div>
+
+    <!-- Interactive Guided Camera Tour HUD (bottom-center) -->
+    <div class="gd-tour-hud hidden" id="tourHud">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <span style="font-size:10.5px;font-weight:800;color:#7C3AED;" id="lblTourStepCounter">STEP 1 / 6</span>
+          <strong style="margin-left:8px;font-size:13.5px;" id="lblTourTitle">Component</strong>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="pill-3d" id="btnTourPrev" style="height:28px;padding:0 10px;font-size:12px;">◀ Prev</button>
+          <button class="pill-3d" id="btnTourPlay" style="height:28px;padding:0 10px;font-size:12px;">Auto ▶</button>
+          <button class="pill-3d pill-3d-purple" id="btnTourNext" style="height:28px;padding:0 11px;font-size:12px;">Next ▶</button>
+          <button class="pill-3d" id="btnTourClose" style="height:28px;padding:0 9px;font-size:12px;">✕</button>
+        </div>
+      </div>
+      <div id="lblTourCaption" style="font-size:12.5px;color:#3E3656;line-height:1.45;"></div>
+    </div>
+
+    <!-- Floating Top-Right 3D Zoom Controls -->
     <div class="gd-zoom-hud">
       <div class="zoom-cluster-3d">
         <button class="zoom-btn" id="btnZoomOut" title="Zoom Out">−</button>
         <span class="zoom-readout" id="zoomPctLabel">100%</span>
         <button class="zoom-btn" id="btnZoomIn" title="Zoom In">+</button>
       </div>
-
       <div class="zoom-cluster-3d">
         <button class="zoom-btn active-fit" id="btnZoomFit" title="Fit Diagram">⛶ Fit</button>
         <button class="zoom-btn" id="btnZoom100" title="100% Scale">100%</button>
       </div>
-
       <div class="zoom-cluster-3d" style="padding:0 4px;">
         <button class="zoom-btn" id="btnFullscreen" title="Toggle Fullscreen">⤢</button>
       </div>
@@ -257,18 +357,24 @@
       <div class="gd-transform-layer" id="diagramCanvas"></div>
     </div>
 
-    <!-- Click-to-Inspect Floating 3D File & Dependency Drawer -->
+    <!-- Click-to-Inspect Floating 3D File, Drill-Down & Sticky-Note Drawer -->
     <aside class="gd-inspector hidden" id="inspectorPane">
       <div class="insp-head">
         <div style="min-width:0;">
           <div class="insp-title" id="inspectorPath">src/main.py</div>
           <div class="insp-sub" id="inspectorMeta">File details</div>
         </div>
-        <div style="display:flex;gap:6px;flex-shrink:0;">
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button class="pill-3d" id="btnDrillInside" style="height:29px;padding:0 10px;font-size:11.5px;" title="Zoom inside this file's classes/functions or folder">Drill ↘</button>
           <button class="pill-3d" id="btnCopyCode" style="height:29px;padding:0 10px;font-size:11.5px;">Copy</button>
-          <a class="pill-3d" id="linkGithubFile" href="#" target="_blank" rel="noopener noreferrer" style="height:29px;padding:0 10px;font-size:11.5px;text-decoration:none;display:none;">GitHub ↗</a>
+          <a class="pill-3d" id="linkGithubFile" href="#" target="_blank" rel="noopener noreferrer" style="height:29px;padding:0 10px;font-size:11.5px;text-decoration:none;display:none;">Git ↗</a>
           <button class="pill-3d" id="btnCloseInspector" style="height:29px;padding:0 9px;font-size:11.5px;" title="Close">✕</button>
         </div>
+      </div>
+      <!-- Sticky Note Editor Bar -->
+      <div style="padding:7px 14px;border-bottom:1px solid #E6DDF7;background:#F7F2FE;display:flex;gap:6px;">
+        <input id="inputStickyNote" class="pastel-input" type="text" maxlength="600" autocomplete="off" placeholder="Attach architecture note to this card..." style="height:28px;font-size:11.5px;font-family:var(--font-sans);" />
+        <button class="pill-3d" id="btnSaveNote" style="height:28px;padding:0 10px;font-size:11.5px;">Pin Note</button>
       </div>
       <div class="insp-deps" id="inspectorConnections"></div>
       <div class="insp-code-scroll">
@@ -277,7 +383,7 @@
     </aside>
   </main>
 
-  <!-- 100% Local Split-Pane Mermaid Live Studio Modal (Zero External mermaid.live Calls!) -->
+  <!-- 100% Local Split-Pane Mermaid Live Studio Modal -->
   <div class="gd-modal-backdrop hidden" id="mermaidModal">
     <div class="gd-modal-studio">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
@@ -294,13 +400,14 @@
         </div>
       </div>
 
-      <!-- Local AI Mermaid Co-Pilot Bar -->
       <div class="mmd-ai-bar">
         <span style="font-size:14px;color:#7C3AED;">✦</span>
         <input
           id="inputMermaidAiPrompt"
           class="gd-focus-input"
           type="text"
+          maxlength="600"
+          autocomplete="off"
           placeholder="Ask Local AI to edit this Mermaid code (e.g. 'Switch to LR layout and highlight core modules')..."
           aria-label="Local AI Mermaid edit prompt"
         />
@@ -309,14 +416,13 @@
         </button>
       </div>
 
-      <!-- Split Pane: Left Code Editor | Right Live Real-Time Preview -->
       <div class="mmd-split-grid">
         <div class="mmd-pane">
           <div class="mmd-pane-head">
             <span>MERMAID SOURCE (`.mmd`)</span>
             <span id="lblMmdLines" style="font-family:var(--font-mono);font-weight:600;">0 lines</span>
           </div>
-          <textarea id="textareaMermaidSource" class="mermaid-editor-area" spellcheck="false"></textarea>
+          <textarea id="textareaMermaidSource" class="mermaid-editor-area" maxlength="24000" spellcheck="false"></textarea>
         </div>
 
         <div class="mmd-pane">
@@ -336,6 +442,32 @@
         <button class="pill-3d pill-3d-purple" id="btnRenderCustomMermaid" style="height:33px;">
           Apply Custom Mermaid to Main Canvas
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SBOM & License Compliance Modal -->
+  <div class="gd-modal-backdrop hidden" id="sbomModal">
+    <div class="gd-modal-studio" style="width:min(860px,92vw);height:min(680px,86vh);">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <strong style="font-size:15.5px;">Software Bill of Materials (SBOM) &amp; License Compliance</strong>
+          <div id="lblSbomSubtitle" style="font-size:12px;color:#665B82;margin-top:2px;"></div>
+        </div>
+        <button class="pill-3d" id="btnCloseSbomModal" style="height:30px;padding:0 10px;">✕</button>
+      </div>
+      <div class="mmd-pane" style="flex:1;overflow:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+          <thead>
+            <tr style="background:#F6F1FD;text-align:left;border-bottom:1px solid #E3D9F6;">
+              <th style="padding:9px 12px;">Ecosystem</th>
+              <th style="padding:9px 12px;">Package</th>
+              <th style="padding:9px 12px;">Version Constraint</th>
+              <th style="padding:9px 12px;">Manifest</th>
+            </tr>
+          </thead>
+          <tbody id="tbodySbomRows"></tbody>
+        </table>
       </div>
     </div>
   </div>

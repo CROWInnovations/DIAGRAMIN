@@ -1,0 +1,37 @@
+{
+  "name": "vscode-diagramin",
+  "displayName": "DIAGRAMIN — Local 3D Architecture Studio",
+  "description": "100% local, zero-cloud interactive 3D repository architecture map for VS Code, Cursor, and VSCodium.",
+  "version": "2.0.0",
+  "publisher": "crow-innovations",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:diagramin.openArchitecture"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "diagramin.openArchitecture",
+        "title": "DIAGRAMIN: Open Local 3D Architecture Studio"
+      }
+    ],
+    "configuration": {
+      "title": "DIAGRAMIN",
+      "properties": {
+        "diagramin.loopbackUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8088",
+          "description": "Local loopback URL for your self-hosted DIAGRAMIN server (strictly localhost/127.0.0.1)."
+        }
+      }
+    }
+  }
+}
